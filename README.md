@@ -1,276 +1,457 @@
-# Cintra GPL — programming language
+# Cintra GPL
 
-A small line-based interpreted programming language written in Python. It supports bilingual keywords (English and Russian), variables, control flow, functions, lambdas, modules, and basic list operations.
+![Python](https://img.shields.io/badge/Python-3-blue)
+![License](https://img.shields.io/badge/License-GPLv3-green)
+![Release](https://img.shields.io/github/v/release/MerzlikinDev/Cintra-Programming-language-)
 
-## Table of Contents
+**Cintra GPL** is a small, line-oriented educational programming language with a Python interpreter. It uses English and Russian keywords, translates Cintra source into Python, and executes the result.
 
-1. Basics
-2. Comments
-3. Variables
-4. Operators
-5. Input / Output
-6. Conditionals
-7. Loops
-8. Functions
-9. Lambdas
-10. Lists
-11. Modules
-12. Keyword Reference
-13. Complete Example
+> [Documentation](learn/guide.html) · [Language reference](learn/doc.txt) · [Examples](learn/) · [Releases](https://github.com/MerzlikinDev/Cintra-Programming-language-/releases) · [Issues](https://github.com/MerzlikinDev/Cintra-Programming-language-/issues)
 
-## Basics
+## Contents
 
-- Every statement is written on its own line.
-- The interpreter is whitespace-insensitive — `i=1`, `i = 1`, and `i   =   1` are all valid.
-- Keywords exist in English and Russian; you can mix them freely.
-- Variables live in a shared global scope (referred to as the `stack`).
-- File extension convention: none required.
+- [Quick start](#quick-start)
+- [Hello, world](#hello-world)
+- [Language basics](#language-basics)
+- [Control flow](#control-flow)
+- [Functions](#functions)
+- [Classes](#classes)
+- [Lists](#lists)
+- [References](#references)
+- [Modules and Python](#modules-and-python)
+- [Keyword reference](#keyword-reference)
+- [Complete example](#complete-example)
+- [Project structure](#project-structure)
+- [Limitations](#limitations)
 
-Run a program:
+## Quick start
 
-    $ python cintra.py
-    Enter file name: my_program.ctr
+Requirements: Python 3.
 
-## Comments
+```bash
+git clone https://github.com/MerzlikinDev/Cintra-Programming-language-.git
+cd Cintra-Programming-language-
+python interpreter/cintra.py
+```
 
-Use `//` to start a comment. Full-line comments are ignored.
+Enter the path to a `.cintra` file when prompted:
 
-    // this is a comment
+```text
+Enter file name: learn/example1.cintra
+```
 
-## Variables
+The interpreter creates a generated `.py` file next to the input file. For example, running `learn/example1.cintra` produces `learn/example1.cintra.py`.
 
-Declare a variable using `var`, `let`, or `переменная`:
+## Hello, world
 
-    var x = 10
-    let name = "Alice"
-    переменная pi = 3.14
+```cintra
+out "Hello, world!"
+```
 
-You can also assign directly without a keyword:
+```text
+$ python interpreter/cintra.py
+Enter file name: hello.cintra
+Hello, world!
+Program have been done with exit code 0.
+```
 
-    x = 10
-    y = x + 5
+English and Russian keywords are interchangeable:
+
+```cintra
+вывести "Привет, мир!"
+```
+
+## Language basics
+
+Cintra is line-oriented. Statements normally occupy one line, and whitespace is not significant around the `=` operator in the newer translator.
+
+### Variables
+
+```cintra
+var x = 10
+let name = "Alice"
+переменная pi = 3.14
+
+x = 20
+```
+
+`var`, `let`, and `переменная` declare or assign a variable. Plain assignment also works.
 
 ### Assignment operators
 
-| Operator | Meaning             |
-|----------|---------------------|
-| `=`      | assign              |
-| `+=`     | add and assign      |
-| `-=`     | subtract and assign |
-| `*=`     | multiply and assign |
-| `/=`     | divide and assign   |
-| `//=`    | floor divide        |
-| `%=`     | modulo and assign   |
-| `**=`    | power and assign    |
+| Operator | Meaning |
+|---|---|
+| `=` | assign |
+| `+=` | add and assign |
+| `-=` | subtract and assign |
+| `*=` | multiply and assign |
+| `/=` | divide and assign |
+| `//=` | floor divide and assign |
+| `%=` | modulo and assign |
+| `**=` | power and assign |
 
-Example:
+```cintra
+var n = 5
+n += 3
+n *= 2
+out n
+```
 
-    var n = 5
-    n += 3      // n is now 8
-    n *= 2      // n is now 16
+All variables are stored in a shared global Python dictionary.
 
-## Operators
+### Comments
 
-Inside conditions and expressions you can use:
+A comment is a line beginning with `//`:
 
-- `&&` — logical AND (translated to `and`)
-- `||` — logical OR (translated to `or`)
-- `==`, `!=`, `<`, `>`, `<=`, `>=` — comparisons
-- `+`, `-`, `*`, `/`, `//`, `%`, `**` — arithmetic
+```cintra
+// this is ignored
+out "this runs"
+```
 
-## Input / Output
+### Operators
 
-### Print a value
+| Type | Operators |
+|---|---|
+| Logical | `&&`, `\|\|` |
+| Comparison | `==`, `!=`, `<`, `>`, `<=`, `>=` |
+| Arithmetic | `+`, `-`, `*`, `/`, `//`, `%`, `**` |
 
-    out "Hello, world!"
-    вывести 42
-    out x + y
+`&&` and `||` are translated to Python `and` and `or`.
 
-### Read input
+### Input and output
 
-    in name
-    ввести age
+```cintra
+out "Enter your age:"
+in age
+out "Next year:"
+out age + 1
+```
 
-If the variable already exists, the interpreter tries to convert the input to the same type.
+Declare an existing variable first when its input should be converted to a number:
 
-### Print a type
+```cintra
+var age = 0
+in age
+out age + 1
+```
 
-    out_type x
-    вывести_тип y
+Print a value's Python type:
 
-## Conditionals
+```cintra
+out_type 42
+вывести_тип "hello"
+```
 
-    if x > 10
-        out "big"
-    else
-        out "small"
-    endif
+## Control flow
 
-Russian form:
+### Conditionals
 
-    если x > 10
-        вывести "большое"
-    иначе
-        вывести "маленькое"
-    конецесли
-
-Rules:
-
-- The `if` line accepts `:` at the end (optional).
-- `else` / `иначе` is optional.
-- `endif` / `конецесли` closes the block.
-
-## Loops
-
-Only `while` loops are supported.
-
-    var i = 0
-    while i < 5
-        out i
-        i += 1
-    whileend
+```cintra
+if x > 10
+    out "big"
+else
+    out "small"
+endif
+```
 
 Russian form:
 
-    пока i < 5
-        вывести i
-        i += 1
-    покаконец
+```cintra
+если x > 10
+    вывести "большое"
+иначе
+    вывести "маленькое"
+конецесли
+```
 
-Loops can be nested. Each `while` must be matched with a `whileend`.
+The trailing `:` after `if` or `while` is optional.
+
+### While loops
+
+```cintra
+var i = 0
+while i < 5
+    out i
+    i += 1
+whileend
+```
+
+```cintra
+пока i < 5
+    вывести i
+    i += 1
+покаконец
+```
+
+### For loops
+
+```cintra
+for item in items
+    out item
+forend
+```
+
+Russian forms:
+
+```cintra
+для item в items
+    вывести item
+конецдля
+```
+
+The syntax is translated to `for item in items`.
+
+### Continue and break
+
+```cintra
+continue
+break
+```
+
+Russian forms:
+
+```cintra
+продолжить
+выйти
+```
 
 ## Functions
 
-Define a function with `func` / `функция` and close it with `funcend` / `конецфункции`.
+```cintra
+func greet(name)
+    out "Hello, " + name
+funcend
 
-    func greet(name)
-        out "Hello, " + name
-    funcend
+call greet("Alice")
+вызвать greet("Bob")
+```
 
-    call greet("Alice")
+Call arguments may use Cintra/Python-style expressions. Parentheses are supported in function headers.
 
 Russian form:
 
-    функция add(a, b)
-        return a + b
-    конецфункции
+```cintra
+функция add(a, b)
+    вернуть a + b
+конецфункции
 
-    вызвать add(2, 3)
+вызвать add(2, 3)
+```
 
-### Return values
+### Lambdas
 
-    return <expression>
-    вернуть <expression>
+```cintra
+lambda double x : x * 2
+call double(5)
+```
 
-### Calling
+A lambda body is a Python expression. In the current translator, prefix the expression with `return` when necessary:
 
-    call greet("Bob")
-    вызвать add(1, 2)
-    call no_args_func
+```cintra
+lambda triple x : return x * 3
+call triple(5)
+```
 
-## Lambdas
+## Classes
 
-Lambdas are supported (beta) using `lambda` / `лямбда`.
+```cintra
+class Animal
+    func speak()
+        out "..."
+    funcend
+classend
 
-Syntax:
+class Dog Animal
+    func speak()
+        out "Woof"
+    funcend
+classend
 
-    lambda <name> <args> : <expression>
+var dog = Dog()
+out dog.speak()
+```
 
-Example:
+Alternative English and Russian declarations:
 
-    lambda double x : x * 2
-    call double(5)
+```cintra
+struct Point
+    func describe()
+        out "A point"
+    funcend
+structend
+```
+
+`класс`, `структура`, `конецкласса`, and `конецструктуры` are also accepted.
 
 ## Lists
 
-Use `push` / `добавить` to append to a list.
+```cintra
+var items = []
+push items 10
+push items 20
+out items
 
-    var items = []
-    push items 10
-    push items 20
-    out items
+delete items 0
+clear items
+```
 
-The expression after the list name is evaluated before appending.
+`push` appends a value, `delete` removes `items[index]`, and `clear` replaces the list with `[]`.
 
-## Modules
+## References
 
-### Import a Python module
+Cintra supports C++-inspired address and dereference syntax:
 
-    include math
-    подключить math
+```cintra
+var x = 10
+var p = &x
 
-### Run another Cintra file as a module
+out *p       // 10
+*p = 25      // changes x
+out x        // 25
 
-    cintrafile other_module
-    файлцинтра другой_модуль
+*p += 5
+out x        // 30
+```
 
-This executes the given file in module mode.
+- `&x` creates a reference to the variable named `x`.
+- `*p` reads the value stored by the reference.
+- `*p = value` writes through the reference.
+- `*p += value`, `*=`, `/=`, `//=`, `%=`, and `**=` are also supported.
+- A reference continues to point to the original variable even if the pointer variable is reassigned.
 
-## Keyword Reference
+References can be used in expressions and conditions:
 
-| Concept          | English           | Russian            |
-|------------------|-------------------|--------------------|
-| If               | `if`              | `если`             |
-| Else             | `else`            | `иначе`            |
-| End if           | `endif`           | `конецесли`        |
-| While            | `while`           | `пока`             |
-| End while        | `whileend`        | `покаконец`        |
-| Function         | `func`            | `функция`          |
-| End function     | `funcend`         | `конецфункции`     |
-| Return           | `return`          | `вернуть`          |
-| Lambda           | `lambda`          | `лямбда`           |
-| Call             | `call`            | `вызвать`          |
-| Print            | `out`             | `вывести`          |
-| Input            | `in`              | `ввести`           |
-| Print type       | `out_type`        | `вывести_тип`      |
-| Variable         | `var` / `let`     | `переменная`       |
-| Push to list     | `push`            | `добавить`         |
-| Include module   | `include`         | `подключить`       |
-| Load Cintra file | `cintrafile`      | `файлцинтра`       |
+```cintra
+var y = 2
+var q = &y
 
-## Complete Example
+var z = *p + *q
+if *p > 20
+    out z
+endif
+```
 
-FizzBuzz in Cintra:
+## Modules and Python
 
-    // FizzBuzz in Cintra
+### Python modules
 
-    var i = 1
-    while i <= 20
-        if i % 15 == 0
-            out "FizzBuzz"
+```cintra
+include math
+include random
+pythonblock
+print(math.sqrt(9))
+pythonend
+```
+
+### Cintra modules
+
+```cintra
+lib learn/example1.cintra
+```
+
+Cintra modules are transpiled and inserted into the current generated Python program.
+
+### Raw Python blocks
+
+```cintra
+pythonblock
+print("raw Python")
+pythonend
+```
+
+Python blocks pass their contents directly to the generated Python source.
+
+> **Security:** Cintra expressions and Python blocks can execute Python code. Only run source you trust.
+
+## Keyword reference
+
+| Concept | English | Russian |
+|---|---|---|
+| Variable | `var`, `let` | `переменная` |
+| Print | `out` | `вывести` |
+| Input | `in` | `ввести` |
+| Print type | `out_type` | `вывести_тип` |
+| If | `if` | `если` |
+| Else | `else` | `иначе` |
+| End if | `endif` | `конецесли` |
+| While | `while` | `пока` |
+| End while | `whileend` | `покаконец` |
+| For | `for` | `для` |
+| End for | `forend` | `конецдля` |
+| Continue | `continue` | `продолжить` |
+| Break | `break` | `выйти` |
+| Function | `func` | `функция` |
+| End function | `funcend` | `конецфункции` |
+| Return | `return` | `вернуть` |
+| Lambda | `lambda` | `лямбда` |
+| Call | `call` | `вызвать` |
+| Push | `push` | `добавить` |
+| Delete | `delete` | `удалить` |
+| Clear | `clear` | `очистить` |
+| Address | `&name` | `&name` |
+| Dereference | `*reference` | `*reference` |
+| Include module | `include` | `подключить` |
+| Include Cintra module | `lib` | `библиотека` |
+| Python block | `pythonblock` | `блокпитона` |
+| End Python block | `pythonend` | `конецпитона` |
+| Class | `class` / `struct` | `класс` / `структура` |
+| End class | `classend` / `structend` | `конецкласса` / `конецструктуры` |
+
+## Complete example
+
+```cintra
+// FizzBuzz
+var i = 1
+while i <= 20
+    if i % 15 == 0
+        out "FizzBuzz"
+    else
+        if i % 3 == 0
+            out "Fizz"
         else
-            if i % 3 == 0
-                out "Fizz"
+            if i % 5 == 0
+                out "Buzz"
             else
-                if i % 5 == 0
-                    out "Buzz"
-                else
-                    out i
-                endif
+                out i
             endif
         endif
-        i += 1
-    whileend
+    endif
+    i += 1
+whileend
+```
 
-Function + lambda example:
+More programs:
 
-    // Function + lambda example
+- [learn/example1.cintra](learn/example1.cintra)
+- [learn/example2.cintra](learn/example2.cintra)
+- [learn/example3.cintra](learn/example3.cintra)
+- [interpreter/stdlib](interpreter/stdlib)
 
-    func square(x)
-        return x * x
-    funcend
+## Project structure
 
-    lambda triple x : x * 3
+```text
+interpreter/cintra.py  — interpreter and source-to-Python translator
+interpreter/stdlib     — experimental Cintra standard library
+learn/                 — documentation and example programs
+indev/                 — experimental C++ implementation
+O'S RULES/             — project rule documents
+```
 
-    var n = 7
-    call square(n)
-    call triple(n)
+## Limitations
 
-## Notes & Limitations
+- The project is educational and experimental.
+- The implementation is line-oriented and has limited syntax diagnostics.
+- Cintra is transpiled to Python, so Python syntax and semantics apply to expressions.
+- Variables share a global namespace; block-local scoping is not provided.
+- Indentation is used for readability and is not a parser delimiter.
+- The C++ implementation in `indev/` is not an implementation of the complete Python interpreter.
+- The standard library is experimental.
 
-- All variables share one global namespace.
-- There is no block scoping.
-- Indentation is not significant to the parser, but is required only for readability.
-- Nested `if`/`else` inside loops works, but `else` handles only a single `if` scope.
-- Lambdas must be defined before use.
-- Type conversion on input is only attempted if the variable already exists.
+## Contributing
+
+Bug reports, feature ideas, and pull requests are welcome:
+
+- [Open an issue](https://github.com/MerzlikinDev/Cintra-Programming-language-/issues)
+- [View releases](https://github.com/MerzlikinDev/Cintra-Programming-language-/releases)
+- [Read the source](https://github.com/MerzlikinDev/Cintra-Programming-language-/blob/main/interpreter/cintra.py)
+- [GPL-3.0 license](LICENSE)

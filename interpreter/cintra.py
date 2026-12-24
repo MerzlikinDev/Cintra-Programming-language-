@@ -8,7 +8,47 @@ is_module = False
 if_last = False
 is_python = False
 
-# goal : make something that can parse line without split, cuz now "i=1" != "i = 1" (i will fix it mb) 
+
+class _CintraReference:
+    def __init__(self, name: str):
+        self.name = name
+
+    def __repr__(self):
+        return f"CintraReference({self.name!r})"
+
+
+def _cintra_address(name: str):
+    return _CintraReference(name)
+
+
+def _cintra_deref(reference):
+    while isinstance(reference, _CintraReference):
+        reference = stack[reference.name]
+    return reference
+
+
+def _cintra_set(reference, value):
+    if not isinstance(reference, _CintraReference):
+        raise TypeError("dereference target is not a Cintra reference")
+    stack[reference.name] = value
+    return value
+
+
+def _cintra_compound_set(reference, operator: str, value):
+    current = _cintra_deref(reference)
+    operations = {
+        "=": value,
+        "+=": current + value,
+        "-=": current - value,
+        "*=": current * value,
+        "/=": current / value,
+        "//=": current // value,
+        "%=": current % value,
+        "**=": current ** value,
+    }
+    return _cintra_set(reference, operations[operator])
+
+# goal : make something that can parse line without split, cuz now "i=1" != "i = 1" (i will fix it mb) FIXED
 
 def better_than_split(line: str) -> list[str]:
     char = 0
@@ -46,6 +86,67 @@ def better_than_split(line: str) -> list[str]:
         char += 1
 
     return res
+
+
+def _transform_expression(tokens: list[str]) -> str:
+    result = []
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        if token == "&&":
+            result.append("and")
+            i += 1
+            continue
+        if token == "||":
+            result.append("or")
+            i += 1
+            continue
+        if token == "&" and i + 1 < len(tokens) and tokens[i + 1] == "&":
+            result.append("and")
+            i += 2
+            continue
+        if token == "|" and i + 1 < len(tokens) and tokens[i + 1] == "|":
+            result.append("or")
+            i += 2
+            continue
+        if token == "&" and i + 1 < len(tokens):
+            name = tokens[i + 1].strip()
+            if name and (name[0].isalpha() or name[0] == "_"):
+                result.append(f'_cintra_address("{name}")')
+                i += 2
+                continue
+
+        if token == "*":
+            previous = tokens[i - 1] if i > 0 else None
+            dereference = previous is None or previous in (
+                "=", "==", "!=", "<", ">", "<=", ">=", "&&", "||",
+                "+", "-", "*", "/", "//", "%", "**", "(", "[", "{",
+                ",", ":",
+            )
+            if dereference and i + 1 < len(tokens):
+                name = tokens[i + 1].strip()
+                if name and (name[0].isalpha() or name[0] == "_"):
+                    result.append(f"_cintra_deref({name})")
+                    i += 2
+                    continue
+
+        result.append(token)
+        i += 1
+
+    expr = " ".join(result).replace("& &", "and").replace("&", "")
+    return expr
+
+
+def _is_dereference_assignment(tokens: list[str]) -> tuple[bool, str, str, list[str]] | tuple[bool, None, None, list[str]]:
+    if len(tokens) >= 3 and tokens[0] == "*" and tokens[2] in (
+        "=", "+=", "-=", "*=", "/=", "//=", "%=", "**="
+    ):
+        name = tokens[1]
+        operator = tokens[2]
+        return True, name, operator, tokens[3:]
+    return False, None, None, tokens
+
+
 def _cintra_input(name: str):
     value = input()
     if name in stack:
@@ -81,8 +182,24 @@ def translate_block(lines: list, in_class: bool = False) -> str:
             continue
         kw = tokens[0]
 
+        dereference_assignment, pointer_name, pointer_operator, pointer_rest = _is_dereference_assignment(tokens)
+        if dereference_assignment:
+            value = _transform_expression(pointer_rest)
+            if pointer_operator == "=":
+                result.append(
+                    "    " * indent
+                    + f"_cintra_set({pointer_name}, {value})"
+                )
+            else:
+                result.append(
+                    "    " * indent
+                    + f'_cintra_compound_set({pointer_name}, "{pointer_operator}", {value})'
+                )
+            i += 1
+            continue
+
         if kw in ("if", "если"):
-            cond = " ".join(tokens[1:]).rstrip(":").rstrip("then").replace("&&", "and").replace("||", "or")
+            cond = _transform_expression(tokens[1:]).rstrip(":").rstrip("then").replace("||", "or")
             result.append("    " * indent + f"if {cond}:")
             indent += 1
 
@@ -95,7 +212,7 @@ def translate_block(lines: list, in_class: bool = False) -> str:
             indent -= 1
 
         elif kw in ("while", "пока"):
-            cond = " ".join(tokens[1:]).rstrip(":").replace("&&", "and").replace("||", "or")
+            cond = _transform_expression(tokens[1:]).rstrip(":").replace("||", "or")
             result.append("    " * indent + f"while {cond}:")
             indent += 1
 
@@ -183,9 +300,9 @@ def translate_block(lines: list, in_class: bool = False) -> str:
         elif kw in ("out", "вывести"):
             rest = tokens[1:]
             if rest and rest[0] in ("call", "вызвать"):
-                expr = f'{rest[1]}({", ".join(rest[2:])})'
+                expr = f'{rest[1]}({_transform_expression(rest[2:])})'
             else:
-                expr = " ".join(rest)
+                expr = _transform_expression(rest)
             result.append("    " * indent + f"print({expr})")
 
         elif kw in ("in", "ввести"):
@@ -193,20 +310,24 @@ def translate_block(lines: list, in_class: bool = False) -> str:
             result.append("    " * indent + f'{name} = _cintra_input("{name}")')
 
         elif kw in ("out_type", "вывести_тип"):
-            expr = " ".join(tokens[1:])
+            expr = _transform_expression(tokens[1:])
             result.append("    " * indent + f"print(type({expr}))")
 
         elif kw in ("call", "вызвать"):
             name = tokens[1]
-            args = ", ".join(tokens[2:])
+            args = ", ".join(
+                _transform_expression([token])
+                for token in tokens[2:]
+                if token not in (";", ",")
+            )
             result.append("    " * indent + f"{name}({args})")
 
         elif kw in ("return", "вернуть"):
             rest = tokens[1:]
             if rest and rest[0] in ("call", "вызвать"):
-                expr = f'{rest[1]}({", ".join(rest[2:])})'
+                expr = f'{rest[1]}({_transform_expression(rest[2:])})'
             else:
-                expr = " ".join(rest)
+                expr = _transform_expression(rest)
             result.append("    " * indent + f"return {expr}")
 
         elif kw in ("var", "let", "переменная"):
@@ -214,21 +335,22 @@ def translate_block(lines: list, in_class: bool = False) -> str:
             # tokens[2] is "="
             rest = tokens[3:]
             if rest and rest[0] in ("call", "вызвать"):
-                value = f'{rest[1]}({", ".join(rest[2:])})'
+                value = f'{rest[1]}({_transform_expression(rest[2:])})'
             else:
-                value = " ".join(rest)
+                value = _transform_expression(rest)
             result.append("    " * indent + f"{name} = {value}")
 
         elif kw in ("push", "добавить"):
             name = tokens[1]
             rest = tokens[2:]
             if rest and rest[0] in ("call", "вызвать"):
-                value = f'{rest[1]}({", ".join(rest[2:])})'
+                value = f'{rest[1]}({_transform_expression(rest[2:])})'
             else:
-                value = " ".join(rest)
+                value = _transform_expression(rest)
             result.append("    " * indent + f"{name}.append({value})")
         elif kw in ("delete", "удалить"):
-            result.append("    " * indent + f"del {tokens[1]}[{tokens[2]}]")
+            index = _transform_expression(tokens[2:])
+            result.append("    " * indent + f"del {tokens[1]}[{index}]")
         elif kw in ("clear", "очистить"):
             result.append("    " * indent + f'{tokens[1]} = []')
         elif kw in ("continue", "продолжить"):
@@ -236,7 +358,8 @@ def translate_block(lines: list, in_class: bool = False) -> str:
         elif kw in ("break", "выйти"):
             result.append("    " * indent + f'break')
         elif kw in ("for", "для"):
-            result.append("    " * indent + f'for {tokens[1]} in {tokens[3]}:')
+            iterable = _transform_expression(tokens[3:])
+            result.append("    " * indent + f'for {tokens[1]} in {iterable}:')
             indent += 1
         elif kw in ("forend", "конецдля"):
             indent-=1
@@ -252,6 +375,12 @@ def translate_block(lines: list, in_class: bool = False) -> str:
                 expr = expr.strip()
                 if not expr.startswith("return"):
                     expr = "return " + expr
+                expr_tokens = better_than_split(expr)
+                expr = _transform_expression(expr_tokens)
+                if not expr.startswith("return "):
+                    expr = "return " + expr
+                else:
+                    expr = expr
                 result.append("    " * indent + f"def {lname}({', '.join(largs)}): {expr}")
 
         elif kw in ("include", "подключить"):
@@ -277,7 +406,7 @@ def translate_block(lines: list, in_class: bool = False) -> str:
         elif kw in ("pythonend", "конецпитона"):
             pass
         else:
-            result.append("    " * indent + " ".join(tokens))
+            result.append("    " * indent + _transform_expression(tokens))
 
         i += 1
 
@@ -287,6 +416,10 @@ def translate_block(lines: list, in_class: bool = False) -> str:
 def run_code(file_name: str = "to_compile", to_file=True) -> int:
     global stack
     stack["_cintra_input"] = _cintra_input
+    stack["_cintra_address"] = _cintra_address
+    stack["_cintra_deref"] = _cintra_deref
+    stack["_cintra_set"] = _cintra_set
+    stack["_cintra_compound_set"] = _cintra_compound_set
     with open(file_name) as f:
         lines = f.readlines()
     code = translate_block(lines)

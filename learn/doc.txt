@@ -1,651 +1,450 @@
-================================================================
-CINTRA PROGRAMMING LANGUAGE
-Interpreter Architecture & Language Reference
+CINTRA GPL — LANGUAGE REFERENCE
+================================
+
 Repository: https://github.com/MerzlikinDev/Cintra-Programming-language-
-================================================================
+Documentation:
+  https://github.com/MerzlikinDev/Cintra-Programming-language-/blob/main/README.md
+  https://github.com/MerzlikinDev/Cintra-Programming-language-/blob/main/learn/guide.html
+Releases:
+  https://github.com/MerzlikinDev/Cintra-Programming-language-/releases
 
-----------------------------------------------------------------
-TABLE OF CONTENTS
-----------------------------------------------------------------
-1.  Overview
-2.  Quick Start
-3.  Architecture of the Interpreter
-    3.1  Tokenizer         — better_than_split()
-    3.2  Body Transpiler   — translate_block()
-    3.3  Expression Parser — parser_of_expressions()
-    3.4  Runtime Executor  — understand_line()
-    3.5  Block Runner      — run_block()
-    3.6  Main Loop         — run_code()
-    3.7  Function Object   — class Function
-    3.8  Struct Object     — class struct
-4.  Language Reference
-    4.1  Comments
-    4.2  Variables & Assignment
-    4.3  Operators
-    4.4  Input / Output
-    4.5  Conditionals
-    4.6  Loops
-    4.7  Functions
-    4.8  Lambdas
-    4.9  Lists
-    4.10 OOP — struct / class
-    4.11 Modules
-    4.12 Python blocks
-5.  Keyword Reference (English / Russian)
-6.  Known Limitations & Bugs
-7.  Complete Examples
-8.  Versioning
 
-----------------------------------------------------------------
 1. OVERVIEW
-----------------------------------------------------------------
-Cintra is a small, line-oriented interpreted language implemented
-in a single Python file (interpreter/cintra.py). It supports
-bilingual keywords (English and Russian), variables, conditionals,
-while loops, functions, lambdas, lists, modules, raw Python blocks,
-and a prototype OOP system with inheritance.
+-----------
 
-The interpreter does NOT build an AST. Instead, function and class
-bodies are transpiled to Python source and executed with exec().
-Simple statements are translated one line at a time and executed
-through eval()/exec() at runtime.
+Cintra GPL is a line-oriented educational language implemented in Python.
+The current interpreter is:
 
-----------------------------------------------------------------
-2. QUICK START
-----------------------------------------------------------------
-Requirements: Python 3.
+  interpreter/cintra.py
+
+It reads a source file, translates Cintra statements into Python source,
+writes a generated .py file next to the source, and executes that source
+with Python's exec().
+
+Requirements:
+  Python 3
 
 Run:
-    $ python cintra.py
-    Enter file name: my_program.ctr
+  python interpreter/cintra.py
+  Enter file name: path/to/program.cintra
 
-The interpreter reads the file line by line, executes it, and
-prints one of:
-    Program have been done with exit code 0.
-    module on cintra included        (when run as a module)
 
-Source files use the .ctr extension (not enforced by the parser).
+2. EXECUTION MODEL
+------------------
 
-----------------------------------------------------------------
-3. ARCHITECTURE
-----------------------------------------------------------------
+Every statement is placed on its own line. The first token selects an
+English or Russian Cintra command. Remaining tokens are joined into Python
+source for expressions and statements.
 
-3.1 TOKENIZER — better_than_split(line)
-----------------------------------------------------------------
-Purpose: split a raw source line into tokens WITHOUT using
-str.split(). Scans character by character.
+Variables are kept in a shared global Python dictionary. Expressions use
+Python operators and Python evaluation semantics. Since the interpreter
+executes generated Python code, only run source that you trust.
 
-Token rules:
-  - Consecutive letters form one token.
-  - Consecutive digits form one token.
-  - Letters and digits do NOT mix in a single token.
-  - "_" and "." are appended to the current token regardless of
-    the letter/digit classification. This is why "d.speak" is a
-    single token, and why "my_var" stays intact.
-  - All other characters ("=", "(", "+", ":", "/", etc.) become
-    single-character tokens.
-  - Whitespace separates tokens.
 
-Examples:
-    "i=1"                 -> ["i", "=", "1"]
-    "var x = 10"          -> ["var", "x", "=", "10"]
-    "d.speak"             -> ["d.speak"]
-    "out \"hi world\""    -> ["out", "\"hi", "world\""]
-    "// comment"          -> ["/", "/", "comment"]
+3. COMMENTS
+-----------
 
-Note: quotes are NOT special to the tokenizer. String literals
-are reassembled later by joining tokens with spaces and passing
-them to eval().
+Comments begin with // at the start of a line:
 
-3.2 BODY TRANSPILER — translate_block(lines)
-----------------------------------------------------------------
-Purpose: convert a list of raw source lines (a function body or
-a class body) into valid Python source code as a string.
+  // a comment
+  out "a program"
 
-Used by:
-  - Function.end_of_init()   -> builds "def name(args): ..."
-  - struct.end_of_init()     -> builds "class Name(Parent): ..."
-  - Nested func inside func  -> recursive call
 
-How it works:
-  - Maintains an indent counter.
-  - Reads each line, strips it, skips blank lines and lines that
-    literally start with "//".
-  - Dispatches on the first token:
+4. VARIABLES AND ASSIGNMENT
+---------------------------
 
-    if / если         -> emits "if <cond>:"   (indent++)
-    else / иначе      -> emits "else:"         (indent--)
-    endif / конецесли -> indent--
-    while / пока      -> emits "while <cond>:" (indent++)
-    whileend / покаконец -> indent--
-    func / функция    -> collects body until funcend, emits
-                         "def name(self, args):" and RECURSIVELY
-                         transpiles the body. self is prepended
-                         automatically.
-    funcend           -> (ignored; loop handles it)
-    everything else   -> passed to parser_of_expressions()
+Declare or assign:
 
-  - "&&" and "||" are translated to "and" / "or".
-  - A trailing ":" on if/while conditions is stripped.
+  var x = 10
+  let name = "Alice"
+  переменная pi = 3.14
 
-3.3 EXPRESSION PARSER — parser_of_expressions(line)
-----------------------------------------------------------------
-Purpose: translate a single logical line into a Python expression
-or statement string. Used both inside translate_block (for function
-bodies) and by understand_line at runtime.
+Plain assignment is also supported:
 
-Handled keywords:
+  x = 10
+  x += 5
 
-    out / вывести            -> "print(<joined tokens>)"
-    in / ввести              -> "<var> = input()"
-    out_type / вывести_тип   -> "print(<type(line[1])>)"  [BROKEN,
-                                 see Section 6]
-    call / вызвать           -> "<name>(<args>)"
-    return / вернуть         -> "return <recursive parse>"
-    var / let / переменная   -> "<name> = <value>"
-                                (assumes "var NAME = VALUE")
-    if / если                -> "if <cond>"   (no colon)
-    push / добавить          -> "<list>.append(eval(<value>))"
-                                (evaluated at transpile time — bug)
-    anything else            -> " ".join(tokens)  (raw Python)
+Assignment operators:
+  =    *=    /=    //=   %=    **=    +=    -=
 
-3.4 RUNTIME EXECUTOR — understand_line(line, line_no)
-----------------------------------------------------------------
-Purpose: execute a single tokenized line at runtime.
+All variables share one global namespace. No block-local variable scope
+is implemented.
 
-Handled keywords and their effect:
 
-    if / если        -> eval condition; taken=1 or skip=1
-    else / иначе     -> if taken==1, set skip=1
-    endif/конецесли  -> taken = 0
-    out / вывести    -> print(eval(parser_of_expressions(...)))
-    in / ввести      -> read input; convert to existing type if
-                        the variable already exists
-    include / подключить -> importlib.import_module(name)
-    out_type/вывести_тип -> print(type(eval(<expr>)))
-    lambda / лямбда  -> define a function via exec()
-    call / вызвать   -> stack[name]() or stack[name](*args)
-    push / добавить  -> stack[list].append(eval(token))
-    var / let / переменная -> stack[name] = eval(rest)
-    name OP expr     -> direct assignment using =, +=, -=, *=,
-                        /=, %=, **=, //=
-    fallback         -> if is_python is True: exec(line);
-                        otherwise print "SYNTAX ERROR on line N"
+5. OPERATORS
+------------
 
-3.5 BLOCK RUNNER — run_block(body, body_nums)
-----------------------------------------------------------------
-Executes a list of already-tokenized lines. Used to execute the
-body of a while loop, because the loop body must be re-run each
-iteration. Handles skip/taken logic, nested while loops, and
-dispatches individual lines to understand_line().
+Logical:
+  &&  equivalent to Python and
+  ||  equivalent to Python or
 
-3.6 MAIN LOOP — run_code(file_name)
-----------------------------------------------------------------
-Reads the file line by line. For each line:
-  1. Tokenizes with better_than_split().
-  2. If skip > 0, tracks nested if/while/else to know when to
-     resume execution.
-  3. Otherwise dispatches:
-     - lambda, call      -> understand_line()
-     - cintrafile / файлцинтра -> recursive run_code() in module
-                                   mode (sets is_module flag)
-     - func / функция    -> read body until funcend, build
-                            Function object, call end_of_init()
-     - struct/class/...  -> read body until the corresponding end
-                            keyword, build struct object, call
-                            end_of_init()
-     - push / добавить   -> immediate append to a list
-     - pythonblock / блокпитона -> set is_python = True
-     - pythonend / конецпитона  -> set is_python = False
-     - while / пока      -> read body until whileend, then run
-                            the loop with run_block()
-     - everything else   -> understand_line()
+Comparison:
+  ==  !=  <  >  <=  >=
 
-Note: when a line is NOT one of else/if/while/func, trailing ";"
-is stripped and the line is re-tokenized. This allows statements
-to end with ";" without breaking.
+Arithmetic:
+  +  -  *  /  //  %  **
 
-3.7 CLASS Function
-----------------------------------------------------------------
-Represents a user-defined function.
+Expressions follow Python precedence.
 
-  Function(name, args)   — args may be a string ("a, b") or a
-                           list of names
-  .add_line(raw)         — accumulate raw body lines
-  .end_of_init()         — transpile body with translate_block,
-                           then exec("def name(args): ...", stack)
 
-Functions defined at top level receive exactly the argument list
-from the header. Functions defined INSIDE another function or
-inside a class receive "self" prepended by translate_block.
+6. INPUT AND OUTPUT
+-------------------
 
-3.8 CLASS struct
-----------------------------------------------------------------
-Represents a class declaration.
-
-  struct(name, parent)   — parent is "" if no inheritance
-  .add_line(raw)         — accumulate body lines
-  .end_of_init()         — transpile body, then
-                           exec("class Name(Parent): ...", stack)
-
-The resulting Python class is stored in the global stack dict.
-
-----------------------------------------------------------------
-4. LANGUAGE REFERENCE
-----------------------------------------------------------------
-
-4.1 COMMENTS
-----------------------------------------------------------------
-Lines whose STRIPPED form starts with "//" are ignored by
-translate_block (inside function/class bodies).
-
-At the TOP LEVEL (inside run_code), "// comment" is tokenized
-to ["/", "/", "comment"], which does NOT start with "//" after
-joining tokens, so top-level comments fall through and may
-trigger "SYNTAX ERROR on line N". Use comments only inside
-function/class bodies, or accept the error message.
-
-4.2 VARIABLES & ASSIGNMENT
-----------------------------------------------------------------
-Declare:
-    var x = 10
-    let name = "Alice"
-    переменная pi = 3.14
-
-The parser expects the exact shape "var NAME = VALUE".
-The keyword, name and "=" are all required.
-
-Direct assignment without a keyword also works:
-    x = 10
-    x += 1
-
-All variables live in one global dict called "stack". There is
-no block scoping, no local scope, no closures beyond Python's
-own function semantics.
-
-4.3 OPERATORS
-----------------------------------------------------------------
-Logical:     && (-> "and"), || (-> "or")
-Comparison:  ==, !=, <, >, <=, >=
-Arithmetic:  +, -, *, /, //, %, **
-
-Operator precedence follows Python because expressions are
-evaluated by eval().
-
-4.4 INPUT / OUTPUT
-----------------------------------------------------------------
 Print:
-    out "Hello, world!"
-    вывести 42
-    out x + y
 
-The argument to out is passed to eval() at runtime, so string
-literals must include quotes. Unquoted bare words are treated
-as variable names.
+  out "Hello!"
+  вывести 42
+  out x + y
 
 Read input:
-    in name
-    ввести age
 
-If the variable already exists in the stack, the input string
-is converted to the same type (int, float, etc.). Otherwise,
-it is stored as a string. Conversion failures are caught and
-reported as "BAD INPUT on line N".
+  in name
+  ввести age
 
-4.5 CONDITIONALS
-----------------------------------------------------------------
-    if x > 10
-        out "big"
-    else
-        out "small"
-    endif
+When an input variable already exists, the interpreter converts input to
+the existing variable's type. An undeclared variable receives a Python
+string or numeric value inferred from the entered text.
 
-Russian:
-    если x > 10
-        вывести "большое"
-    иначе
-        вывести "маленькое"
-    конецесли
+Print a Python type:
 
-A trailing ":" after the condition is optional and stripped.
-Nested if/else works. The else clause binds to the currently
-active if (via global "taken"/"skip" flags), which is fragile
-in deeply nested cases.
+  out_type x
+  вывести_тип y
 
-4.6 LOOPS
-----------------------------------------------------------------
-Only while loops:
-    var i = 0
-    while i < 5
-        out i
-        i += 1
-    whileend
+
+7. CONDITIONALS
+---------------
+
+English:
+
+  if x > 10
+      out "big"
+  else
+      out "small"
+  endif
 
 Russian:
-    пока i < 5
-        вывести i
-        i += 1
-    покаконец
 
-Nested loops are supported. Each while must be matched with
-whileend. The body is collected until the matching whileend
-(tracking nesting depth), then executed with run_block().
+  если x > 10
+      вывести "большое"
+  иначе
+      вывести "маленькое"
+  конецесли
 
-4.7 FUNCTIONS
-----------------------------------------------------------------
-Definition:
-    func greet(name)
-        out "Hello, " + name
-    funcend
-    call greet Alice
+The colon after an if or while condition is optional.
 
-or without parentheses:
-    func add a b
-        return a + b
-    funcend
-    call add 2 3
+
+8. WHILE LOOPS
+--------------
+
+English:
+
+  var i = 0
+  while i < 5
+      out i
+      i += 1
+  whileend
 
 Russian:
-    функция add(a, b)
-        вернуть a + b
-    конецфункции
 
-Call syntax (no commas, space-separated):
-    call name
-    call name arg1 arg2
+  пока i < 5
+      вывести i
+      i += 1
+  покаконец
 
-Arguments are evaluated individually via eval(). The function is
-looked up by name in the global stack dict.
+Loops may be nested. Every while needs a matching whileend.
 
-Note: functions defined INSIDE another function or inside a class
-receive "self" prepended to their argument list by
-translate_block. Top-level functions do not.
 
-Return:
-    return value
-    вернуть value
+9. FOR LOOPS
+------------
 
-4.8 LAMBDAS
-----------------------------------------------------------------
+English:
+
+  for item in items
+      out item
+  forend
+
+Russian:
+
+  для item в items
+      вывести item
+  конецдля
+
+The translator converts for/для to Python for syntax. The exact form is:
+  for name in iterable
+  для name в iterable
+
+
+10. CONTINUE AND BREAK
+----------------------
+
+English:
+
+  continue
+  break
+
+Russian:
+
+  продолжить
+  выйти
+
+
+11. FUNCTIONS
+-------------
+
+English:
+
+  func greet(name)
+      out "Hello, " + name
+  funcend
+
+  call greet("Alice")
+
+Russian:
+
+  функция add(a, b)
+      вернуть a + b
+  конецфункции
+
+  вызвать add(2, 3)
+
+Headers may use parentheses or whitespace:
+
+  func square(x)
+  func add(a, b)
+
+Return values:
+
+  return expression
+  вернуть expression
+
+
+12. LAMBDAS
+-----------
+
 Syntax:
-    lambda name arg1 arg2 : expression
-    лямбда имя арг1 арг2 : выражение
+
+  lambda name arg1 arg2 : expression
+  лямбда имя арг1 арг2 : выражение
 
 Example:
-    lambda double x : x * 2
-    call double 5
 
-The interpreter builds a Python "def name(args): <expression>"
-and execs it. Because no return is inserted automatically, the
-lambda returns None UNLESS you write an explicit return:
+  lambda double x : x * 2
+  call double(5)
 
-    lambda double x : return x * 2
+For a lambda that needs an explicit return:
 
-Lambdas must be defined before use. This feature is marked
-"beta" in the source.
+  lambda triple x : return x * 3
+  call triple(5)
 
-4.9 LISTS
-----------------------------------------------------------------
-    var items = []
-    push items 10
-    push items 20
-    out items
 
-push appends a single evaluated token to the list. The expression
-after push may only be a single token (the interpreter evaluates
-only line[2]); "push items 1 + 2" will append only 1.
+13. LISTS
+---------
 
-4.10 OOP — struct / class
-----------------------------------------------------------------
-Cintra supports a prototype class system.
+English:
 
-Declaration:
-    struct Point
-        // methods
-    structend
+  var items = []
+  push items 10
+  push items 20
+  delete items 0
+  clear items
 
 Russian:
-    класс Animal
-        // методы
-    конецкласса
 
-Also accepted end keywords: structend, classend, конецструктуры,
-конецкласса.
+  var items = []
+  добавить items 10
+  удалить items 0
+  очистить items
 
-Inheritance: a second word after the class name is the parent.
+push appends a value.
+delete removes items[index].
+clear replaces the list with [].
 
-    class Dog Animal
-        func speak()
-            out "Woof"
-        funcend
-    classend
 
-Methods are functions declared inside the class body. The
-transpiler prepends "self" to their argument list automatically,
-so "func speak()" becomes Python "def speak(self):".
+13A. REFERENCES
+---------------
 
-Instantiate with normal Python syntax inside Cintra:
-    var p = Point()
+Cintra supports address and dereference syntax:
 
-Call methods by evaluating a Python attribute access:
-    out d.speak()
+  var x = 10
+  var p = &x
 
-Note: the "call" keyword does NOT support dotted names. "call
-d.speak" would try to find the key "d.speak" in the stack dict
-and fail. Use "out" or a Python block if you need to call a
-method via call.
+  out *p
+  *p = 25
+  out x
 
-4.11 MODULES
-----------------------------------------------------------------
-Import a Python module:
-    include math
-    подключить math
+  *p += 5
+  out x
 
-This calls importlib.import_module(name). The module is NOT
-bound into the Cintra stack, so you cannot call its functions
-directly by name. It must be used via raw Python code or a
-pythonblock.
+&name creates a reference to a named variable.
+*reference reads the referenced value.
+*reference = value writes through the reference.
 
-Run another Cintra file:
-    cintrafile other_module
-    файлцинтра другой_модуль
+Compound dereference assignment supports +=, -=, *=, /=, //=, %= and **=.
+References can be used in expressions and conditions:
 
-The file name must NOT include an extension. The target runs in
-module mode (is_module = True) and prints
-"module on cintra included" instead of the normal exit message.
+  var y = 2
+  var q = &y
+  var z = *p + *q
 
-4.12 PYTHON BLOCKS
-----------------------------------------------------------------
-    pythonblock
-        // raw Python lines here
-    pythonend
+  if *p > 20
+      out z
+  endif
 
-Inside a block, lines are executed directly via exec() only when
-understand_line reaches the fallback branch. is_python is a
-global flag; the interpreter prints "Python block running..."
-and "Python block ended" for feedback.
 
-----------------------------------------------------------------
-5. KEYWORD REFERENCE (English / Russian)
-----------------------------------------------------------------
-Concept               | English          | Russian
-----------------------|------------------|---------------------
-If                    | if               | если
-Else                  | else             | иначе
-End if                | endif            | конецесли
-While                 | while            | пока
-End while             | whileend         | покаконец
-Function              | func             | функция
-End function          | funcend          | конецфункции
-Return                | return           | вернуть
-Lambda                | lambda           | лямбда
-Call                  | call             | вызвать
-Print                 | out              | вывести
-Input                 | in               | ввести
-Print type            | out_type         | вывести_тип
-Variable              | var / let        | переменная
-Push to list          | push             | добавить
-Include module        | include          | подключить
-Load Cintra file      | cintrafile       | файлцинтра
-Class                 | struct / class   | класс / структура
-End class             | structend /      | конецструктуры /
-                      | classend         | конецкласса
-Python block start    | pythonblock      | блокпитона
-Python block end      | pythonend        | конецпитона
+14. CLASSES AND STRUCTURES
+--------------------------
 
-----------------------------------------------------------------
-6. KNOWN LIMITATIONS & BUGS
-----------------------------------------------------------------
-These are accurate as of the current interpreter source.
+English:
 
-1.  Single global scope. All variables live in one dict "stack".
-    No block scoping, no local variables.
+  class Animal
+      func speak()
+          out "..."
+      funcend
+  classend
 
-2.  Transpilation via exec/eval. Parsing happens twice (Cintra ->
-    Python string -> Python AST). Tracebacks show generated Python
-    lines, not original Cintra lines. Any Python expression can be
-    evaluated, including arbitrary code.
+  class Dog Animal
+      func speak()
+          out "Woof"
+      funcend
+  classend
 
-3.  No AST. Line-by-line translation limits complex syntax,
-    operator overloading, and static analysis.
+  var dog = Dog()
+  out dog.speak()
 
-4.  else binds to a single if scope. Nested if/else inside loops
-    works for simple cases, but the global "taken"/"skip" flags
-    can misbehave with complex nesting.
+`struct` / `structend`, `класс` / `конецкласса`, and
+`структура` / `конецструктуры` are also accepted.
 
-5.  Lambdas do not return a value unless you write "return"
-    explicitly:
-        lambda double x : x * 2            -> returns None
-        lambda double x : return x * 2     -> returns x * 2
+An optional second name in the class header is a parent class.
 
-6.  Input type conversion only for existing variables. New
-    variables receive raw strings.
 
-7.  Top-level functions do not receive "self"; nested functions
-    and methods do. This asymmetry can be confusing.
+15. MODULES
+-----------
 
-8.  Comments outside function/class bodies fall through the
-    tokenizer and print "SYNTAX ERROR on line N".
+Python modules:
 
-9.  out_type in parser_of_expressions is broken — it emits
-    "print(<class 'str'>)", which is invalid Python. The working
-    out_type is handled directly by understand_line.
+  include math
+  подключить random
 
-10. push only accepts a single-token expression. "push items 1 + 2"
-    appends 1.
+include emits a Python import. Use a raw Python block to access an imported
+module when needed:
 
-11. include imports the module but does not bind it to the stack.
-    Its functions cannot be called by name from Cintra.
+  pythonblock
+  print(math.sqrt(9))
+  pythonend
 
-12. call does not support dotted names. Methods must be invoked
-    through an expression evaluated by "out" or via pythonblock.
+Cintra library/module files:
 
-13. Error messages are basic ("BAD CONDITION", "SYNTAX ERROR",
-    "BAD KEYWORDS"). No column, no traceback, no suggestions.
+  lib path/to/module.cintra
+  библиотека path/to/module.cintra
 
-14. No standard library, no package manager, no tests in the repo.
+The source is transpiled and inserted into the generated Python program.
 
-----------------------------------------------------------------
-7. COMPLETE EXAMPLES
-----------------------------------------------------------------
 
-FIZZBUZZ
---------
-var i = 1
-while i <= 20
-    if i % 15 == 0
-        out "FizzBuzz"
-    else
-    if i % 3 == 0
-        out "Fizz"
-    else
-    if i % 5 == 0
-        out "Buzz"
-    else
-        out i
-    endif
-    endif
-    endif
-    i += 1
-whileend
+16. RAW PYTHON BLOCKS
+---------------------
 
-FUNCTION WITH RETURN
+English:
+
+  pythonblock
+  print("raw Python")
+  pythonend
+
+Russian:
+
+  блокпитона
+  print("сырой Python")
+  конецпитона
+
+Lines inside the block are inserted into the generated Python source.
+This bypasses Cintra keyword translation and should be used carefully.
+
+
+17. KEYWORD REFERENCE
+---------------------
+
+Concept                   English                 Russian
+------------------------- ----------------------- ----------------------
+Variable                  var / let               переменная
+Print                     out                     вывести
+Input                     in                      ввести
+Print type                out_type                вывести_тип
+If                        if                      если
+Else                      else                    иначе
+End if                    endif                   конецесли
+While                     while                   пока
+End while                 whileend                покаконец
+For                       for                     для
+End for                   forend                  конецдля
+Continue                  continue                продолжить
+Break                     break                   выйти
+Function                  func                    функция
+End function              funcend                 конецфункции
+Return                    return                  вернуть
+Lambda                    lambda                  лямбда
+Call                      call                    вызвать
+Push to list              push                    добавить
+Delete from list          delete                  удалить
+Clear list                clear                   очистить
+Address                   &name                   &name
+Dereference               *reference              *reference
+Include Python module     include                 подключить
+Include Cintra module     lib                     библиотека
+Python block              pythonblock             блокпитона
+End Python block          pythonend               конецпитона
+Class                     class                   класс
+Structure                 struct                  структура
+End class                 classend                конецкласса
+End structure             structend               конецструктуры
+
+
+18. COMPLETE EXAMPLE
 --------------------
-func square(x)
-    return x * x
-funcend
 
-var n = 7
-out square n
+  // FizzBuzz
+  var i = 1
+  while i <= 20
+      if i % 15 == 0
+          out "FizzBuzz"
+      else
+          if i % 3 == 0
+              out "Fizz"
+          else
+              if i % 5 == 0
+                  out "Buzz"
+              else
+                  out i
+              endif
+          endif
+      endif
+      i += 1
+  whileend
 
-LAMBDA WITH EXPLICIT RETURN
----------------------------
-lambda triple x : return x * 3
-call triple 5
 
-LIST
-----
-var items = []
-push items 10
-push items 20
-out items
+19. PROJECT FILES
+-----------------
 
-CLASS WITH INHERITANCE
-----------------------
-class Animal
-    func speak()
-        out "..."
-    funcend
-classend
+  README.md                  Project overview
+  interpreter/cintra.py      Current interpreter
+  interpreter/stdlib         Experimental standard library
+  learn/guide.html           Browser guide
+  learn/doc.txt              This text reference
+  learn/example*.cintra      Example programs
+  indev/                     Experimental C++ implementation
 
-class Dog Animal
-    func speak()
-        out "Woof"
-    funcend
-classend
 
-var d = Dog()
-out d.speak()
+20. KNOWN LIMITATIONS
+---------------------
 
-RUSSIAN SYNTAX
---------------
-переменная счётчик = 0
-пока счётчик < 3
-    вывести "Счётчик:"
-    вывести счётчик
-    счётчик += 1
-покаконец
+- The language and interpreter are experimental.
+- Syntax and error diagnostics are limited.
+- The parser is line-oriented rather than AST-based.
+- Variable scope is global.
+- Indentation is not used to delimit Cintra blocks.
+- Generated Python traceback lines refer to generated source, not Cintra
+  source lines.
+- Python expressions and raw Python blocks execute arbitrary Python code.
+- The C++ implementation in indev/ is incomplete and not the current
+  reference implementation.
 
-MODULE LOADING
---------------
-cintrafile utils
 
-----------------------------------------------------------------
-8. VERSIONING
-----------------------------------------------------------------
-Cintra uses GitHub Releases. Tags follow "v.0.0.X".
-
-Recent releases (from the GitHub Releases page):
-
-  - inheritance update        — added "class" / "classend";
-                                "struct" / "structend" still work
-  - structures update         — struct support
-  - Cintra files import, good syntax and ";"
-  - syntax update, write comfortable now!
-                              — "let a=5" and "let a = 5" both work
-  - functions release (FIRST RELEASE VERSION)
-                              — I/O, if/else, whiles, lambdas,
-                                functions
-  - include and use modules on Cintra
-                              — "cintrafile" keyword
-  - calls && returns (Pre-release)
-  - RELEASE OF LAMBDAS (Pre-release)
-  - FUNCTIONS && WHILES && IN/OUT && VARIABLES etc
-  - VERSION 0.0.3
-
-Full list:
-https://github.com/MerzlikinDev/Cintra-Programming-language-/releases
-
-----------------------------------------------------------------
 END OF DOCUMENT
-----------------------------------------------------------------
