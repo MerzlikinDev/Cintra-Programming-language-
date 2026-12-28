@@ -1,7 +1,9 @@
 # Cintra GPL python interpreter
 # I had known that my language interpreter - transpiler (13.10.2026)
 import importlib
+import sys
 import warnings as _warnings
+from pathlib import Path
 stack = {}
 skip = 0 
 taken = 0
@@ -438,38 +440,48 @@ def run_code(file_name: str = "to_compile", to_file=True) -> int:
         "debug": {"print_python": "false", "print_stack": "false"},
     }
     category_of_rule = None
-    with open("interpreter/cintra.conf", encoding="utf-8") as rules:
-        for line_number, raw_line in enumerate(rules, start=1):
-            line = raw_line.strip()
-            if not line or line.startswith(("#", "//")):
-                continue
-            if line.startswith("[") and line.endswith("]"):
-                category_of_rule = line[1:-1].strip()
-                if category_of_rule not in config:
+    config_candidates = (
+        Path.cwd() / "interpreter" / "cintra.conf",
+        Path.cwd() / "cintra.conf",
+        Path(__file__).with_name("cintra.conf"),
+    )
+    config_path = next(
+        (candidate for candidate in config_candidates if candidate.is_file()),
+        None,
+    )
+    if config_path is not None:
+        with config_path.open(encoding="utf-8") as rules:
+            for line_number, raw_line in enumerate(rules, start=1):
+                line = raw_line.strip()
+                if not line or line.startswith(("#", "//")):
+                    continue
+                if line.startswith("[") and line.endswith("]"):
+                    category_of_rule = line[1:-1].strip()
+                    if category_of_rule not in config:
+                        raise ValueError(
+                            f"Unknown cintra.conf section on line {line_number}: {line}"
+                        )
+                    continue
+                if category_of_rule is None:
                     raise ValueError(
-                        f"Unknown cintra.conf section on line {line_number}: {line}"
+                        f"Setting outside a section in cintra.conf on line {line_number}"
                     )
-                continue
-            if category_of_rule is None:
-                raise ValueError(
-                    f"Setting outside a section in cintra.conf on line {line_number}"
-                )
-            key, separator, value = line.partition("=")
-            if not separator:
-                raise ValueError(
-                    f"Expected 'key = value' in cintra.conf on line {line_number}"
-                )
-            key = key.strip()
-            value = value.strip()
-            if key not in config[category_of_rule]:
-                raise ValueError(
-                    f"Unknown cintra.conf setting on line {line_number}: {key}"
-                )
-            if not value:
-                raise ValueError(
-                    f"Missing value for {key} in cintra.conf on line {line_number}"
-                )
-            config[category_of_rule][key] = value
+                key, separator, value = line.partition("=")
+                if not separator:
+                    raise ValueError(
+                        f"Expected 'key = value' in cintra.conf on line {line_number}"
+                    )
+                key = key.strip()
+                value = value.strip()
+                if key not in config[category_of_rule]:
+                    raise ValueError(
+                        f"Unknown cintra.conf setting on line {line_number}: {key}"
+                    )
+                if not value:
+                    raise ValueError(
+                        f"Missing value for {key} in cintra.conf on line {line_number}"
+                    )
+                config[category_of_rule][key] = value
 
     general = config["general"]
     compile_options = config["compile"]
@@ -517,6 +529,15 @@ def run_code(file_name: str = "to_compile", to_file=True) -> int:
     print("Program have been done with exit code 0.")
     return 0
 
-file_name = input("Enter file name: ")
-run_code(file_name)
+def main(argv=None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    file_name = arguments[0] if arguments else input("Enter file name: ").strip()
+    if not file_name:
+        print("ERROR: file name is required", file=sys.stderr)
+        return 2
+    return run_code(file_name)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 
