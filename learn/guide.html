@@ -46,7 +46,29 @@
   <p>Python 3 is required.</p>
   <pre><code>python interpreter/cintra.py
 Enter file name: learn/example1.cintra</code></pre>
-  <p>The interpreter writes the generated Python file next to the Cintra source, for example <code>learn/example1.cintra.py</code>.</p>
+  <p>When launched from the repository root as shown above, the interpreter reads <code>interpreter/cintra.conf</code>. Generated Python is not saved by default; set <code>emit_python = true</code> to save it next to the Cintra source.</p>
+
+  <h3>Interpreter configuration</h3>
+  <p>The configuration file uses sections and <code>key = value</code> settings. Spaces around <code>=</code> are optional. Blank lines and lines starting with <code>#</code> or <code>//</code> are ignored. An empty file uses the defaults below; unknown sections or settings and invalid values are errors.</p>
+  <pre><code>[general]
+encoding = utf-8
+warnings = normal
+
+[compile]
+emit_python = false
+
+[debug]
+print_python = false
+print_stack = false</code></pre>
+  <table>
+    <tr><th>Setting</th><th>Values / default</th><th>Effect</th></tr>
+    <tr><td><code>general.encoding</code></td><td><code>utf-8</code></td><td>Encoding used to read the Cintra source and write generated Python.</td></tr>
+    <tr><td><code>general.warnings</code></td><td><code>none</code>, <code>normal</code> (default), <code>strict</code></td><td>Ignore Python warnings, use normal warning behavior, or turn warnings into errors.</td></tr>
+    <tr><td><code>compile.emit_python</code></td><td><code>true</code> / <code>false</code> (default)</td><td>Save translated Python beside the source file.</td></tr>
+    <tr><td><code>debug.print_python</code></td><td><code>true</code> / <code>false</code> (default)</td><td>Print translated Python before execution.</td></tr>
+    <tr><td><code>debug.print_stack</code></td><td><code>true</code> / <code>false</code> (default)</td><td>Print the execution namespace after success or failure.</td></tr>
+  </table>
+  <p>The repository's current configuration enables <code>print_python</code>, so translated code is printed during execution.</p>
 
   <h3>Hello, world</h3>
   <pre><code>out "Hello, world!"

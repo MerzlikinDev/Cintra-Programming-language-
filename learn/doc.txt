@@ -18,8 +18,8 @@ The current interpreter is:
   interpreter/cintra.py
 
 It reads a source file, translates Cintra statements into Python source,
-writes a generated .py file next to the source, and executes that source
-with Python's exec().
+optionally writes a generated .py file next to the source, and executes
+the translated source with Python's exec().
 
 Requirements:
   Python 3
@@ -27,6 +27,46 @@ Requirements:
 Run:
   python interpreter/cintra.py
   Enter file name: path/to/program.cintra
+
+
+INTERPRETER CONFIGURATION
+-------------------------
+
+When launched from the repository root as shown above, the interpreter
+reads interpreter/cintra.conf.
+The file uses sections and key = value settings; spaces around = are
+optional. Blank lines and lines beginning with # or // are ignored.
+An empty file uses the defaults below. Unknown sections or settings,
+malformed lines, and invalid values are reported as configuration errors.
+
+  [general]
+  encoding = utf-8
+  warnings = normal
+
+  [compile]
+  emit_python = false
+
+  [debug]
+  print_python = false
+  print_stack = false
+
+Settings:
+  general.encoding
+    Encoding used to read Cintra source and write generated Python.
+    Default: utf-8.
+  general.warnings
+    none ignores Python warnings; normal uses normal warning behavior;
+    strict turns warnings into errors. Default: normal.
+  compile.emit_python
+    true saves translated Python next to the source; false does not.
+    Default: false.
+  debug.print_python
+    true prints translated Python before execution. Default: false.
+  debug.print_stack
+    true prints the execution namespace after success or failure.
+    Default: false.
+
+The repository's current cintra.conf enables print_python.
 
 
 2. EXECUTION MODEL

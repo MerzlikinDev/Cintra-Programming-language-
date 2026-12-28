@@ -11,6 +11,7 @@
 ## Contents
 
 - [Quick start](#quick-start)
+- [Interpreter configuration](#interpreter-configuration)
 - [Hello, world](#hello-world)
 - [Language basics](#language-basics)
 - [Control flow](#control-flow)
@@ -40,7 +41,36 @@ Enter the path to a `.cintra` file when prompted:
 Enter file name: learn/example1.cintra
 ```
 
-The interpreter creates a generated `.py` file next to the input file. For example, running `learn/example1.cintra` produces `learn/example1.cintra.py`.
+When launched as shown from the repository root, the interpreter reads `interpreter/cintra.conf`. The generated `.py` file is not saved by default; enable `emit_python = true` in the configuration to save it next to the input file.
+
+## Interpreter configuration
+
+`cintra.conf` uses sections and `key = value` settings. Spaces around `=` are optional. Blank lines and lines beginning with `#` or `//` are ignored. The file can be empty; defaults are used for unspecified settings. Unknown sections or settings and invalid values are reported as configuration errors.
+
+```conf
+[general]
+encoding = utf-8
+warnings = normal
+
+[compile]
+emit_python = false
+
+[debug]
+print_python = false
+print_stack = false
+```
+
+The available settings are:
+
+| Section | Setting | Values / default | Effect |
+|---|---|---|---|
+| `general` | `encoding` | `utf-8` | Encoding used to read the Cintra source and write generated Python. |
+| `general` | `warnings` | `none`, `normal` (default), `strict` | Ignore Python warnings, use the normal warning behavior, or turn warnings into errors. |
+| `compile` | `emit_python` | `true` / `false` (default `false`) | Save translated Python beside the source file. |
+| `debug` | `print_python` | `true` / `false` (default `false`) | Print the translated Python before execution. |
+| `debug` | `print_stack` | `true` / `false` (default `false`) | Print the execution namespace after success or failure. |
+
+The repository's current `cintra.conf` enables `print_python`, so it prints the translated code during execution.
 
 ## Hello, world
 
@@ -51,6 +81,7 @@ out "Hello, world!"
 ```text
 $ python interpreter/cintra.py
 Enter file name: hello.cintra
+print("Hello, world!")
 Hello, world!
 Program have been done with exit code 0.
 ```

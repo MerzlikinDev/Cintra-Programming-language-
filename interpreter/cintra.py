@@ -1,6 +1,7 @@
 # Cintra GPL python interpreter
 # I had known that my language interpreter - transpiler (13.10.2026)
 import importlib
+import warnings as _warnings
 stack = {}
 skip = 0 
 taken = 0
@@ -420,17 +421,88 @@ def run_code(file_name: str = "to_compile", to_file=True) -> int:
     stack["_cintra_deref"] = _cintra_deref
     stack["_cintra_set"] = _cintra_set
     stack["_cintra_compound_set"] = _cintra_compound_set
-    with open(file_name) as f:
+    config = {
+        "general": {"encoding": "utf-8", "warnings": "normal"},
+        "compile": {"emit_python": "false"},
+        "debug": {"print_python": "false", "print_stack": "false"},
+    }
+    category_of_rule = None
+    with open("interpreter/cintra.conf", encoding="utf-8") as rules:
+        for line_number, raw_line in enumerate(rules, start=1):
+            line = raw_line.strip()
+            if not line or line.startswith(("#", "//")):
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                category_of_rule = line[1:-1].strip()
+                if category_of_rule not in config:
+                    raise ValueError(
+                        f"Unknown cintra.conf section on line {line_number}: {line}"
+                    )
+                continue
+            if category_of_rule is None:
+                raise ValueError(
+                    f"Setting outside a section in cintra.conf on line {line_number}"
+                )
+            key, separator, value = line.partition("=")
+            if not separator:
+                raise ValueError(
+                    f"Expected 'key = value' in cintra.conf on line {line_number}"
+                )
+            key = key.strip()
+            value = value.strip()
+            if key not in config[category_of_rule]:
+                raise ValueError(
+                    f"Unknown cintra.conf setting on line {line_number}: {key}"
+                )
+            if not value:
+                raise ValueError(
+                    f"Missing value for {key} in cintra.conf on line {line_number}"
+                )
+            config[category_of_rule][key] = value
+
+    general = config["general"]
+    compile_options = config["compile"]
+    debug = config["debug"]
+
+    boolean_settings = {
+        "emit_python": compile_options,
+        "print_python": debug,
+        "print_stack": debug,
+    }
+    for setting, section in boolean_settings.items():
+        value = section[setting].lower()
+        if value not in ("true", "false"):
+            raise ValueError(f"{setting} must be true or false in cintra.conf")
+        section[setting] = value == "true"
+
+    warning_policy = general["warnings"].lower()
+    if warning_policy not in ("none", "normal", "strict"):
+        raise ValueError("warnings must be none, normal, or strict in cintra.conf")
+
+    with open(file_name, encoding=general["encoding"]) as f:
         lines = f.readlines()
     code = translate_block(lines)
-    if to_file: # thank u/sausix from reddit.
-        with open(file_name + ".py", "w") as out:
+    if debug["print_python"]:
+        print(code)
+    if to_file and compile_options["emit_python"]:
+        with open(file_name + ".py", "w", encoding=general["encoding"]) as out:
             out.write(code)
     try:
-        exec(code, stack)
+        with _warnings.catch_warnings():
+            if warning_policy == "none":
+                _warnings.simplefilter("ignore")
+            elif warning_policy == "strict":
+                _warnings.simplefilter("error")
+            else:
+                _warnings.simplefilter("default")
+            exec(code, stack)
     except Exception as e:
         print(f"ERROR: {e}")
+        if debug["print_stack"]:
+            print(stack)
         return 1
+    if debug["print_stack"]:
+        print(stack)
     print("Program have been done with exit code 0.")
     return 0
 
