@@ -219,7 +219,18 @@ def translate_block(lines: list, in_class: bool = False) -> str:
 
         elif kw in ("whileend", "покаконец"):
             indent -= 1
-
+        elif kw in ("try", "попробуй"):
+            result.append("    " * indent +  "try:")
+            indent += 1
+        elif kw in ("except", "ошибка"):
+            indent-=1
+            if len(" ".join(tokens).rstrip(":").split()) >= 2:
+                result.append("    " * indent + "except" +" " + " ".join(tokens[1:]).rstrip(":") + ":")
+            else:
+                result.append("    " * indent + "except:")
+            indent+=1
+        elif kw in ("endtry", "конецпробы"):
+            indent -= 1
         elif kw in ("func", "функция"):
             header = " ".join(tokens[1:]).rstrip(":").strip()
             if "(" in header:

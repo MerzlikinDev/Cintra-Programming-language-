@@ -228,7 +228,31 @@ Russian:
   выйти
 
 
-11. FUNCTIONS
+11. EXCEPTION HANDLING
+----------------------
+
+English:
+
+  try
+      out 10 / 0
+  except ZeroDivisionError as error
+      out "Cannot divide by zero"
+  endtry
+
+Russian:
+
+  попробуй
+      вывести 10 / 0
+  ошибка ZeroDivisionError as error
+      вывести "На ноль делить нельзя"
+  конецпробы
+
+An exception type is optional. A bare `except` catches any exception.
+The optional `as name` binds the exception while its handler runs.
+Every try block must end with `endtry`.
+
+
+12. FUNCTIONS
 -------------
 
 English:
@@ -258,7 +282,7 @@ Return values:
   вернуть expression
 
 
-12. LAMBDAS
+13. LAMBDAS
 -----------
 
 Syntax:
@@ -277,7 +301,7 @@ For a lambda that needs an explicit return:
   call triple(5)
 
 
-13. LISTS
+14. LISTS
 ---------
 
 English:
@@ -300,7 +324,7 @@ delete removes items[index].
 clear replaces the list with [].
 
 
-13A. REFERENCES
+14A. REFERENCES
 ---------------
 
 Cintra supports address and dereference syntax:
@@ -331,7 +355,7 @@ References can be used in expressions and conditions:
   endif
 
 
-14. CLASSES AND STRUCTURES
+15. CLASSES AND STRUCTURES
 --------------------------
 
 English:
@@ -357,7 +381,7 @@ English:
 An optional second name in the class header is a parent class.
 
 
-15. MODULES
+16. MODULES
 -----------
 
 Python modules:
@@ -380,7 +404,7 @@ Cintra library/module files:
 The source is transpiled and inserted into the generated Python program.
 
 
-16. RAW PYTHON BLOCKS
+17. RAW PYTHON BLOCKS
 ---------------------
 
 English:
@@ -399,7 +423,7 @@ Lines inside the block are inserted into the generated Python source.
 This bypasses Cintra keyword translation and should be used carefully.
 
 
-17. KEYWORD REFERENCE
+18. KEYWORD REFERENCE
 ---------------------
 
 Concept                   English                 Russian
@@ -417,6 +441,9 @@ For                       for                     для
 End for                   forend                  конецдля
 Continue                  continue                продолжить
 Break                     break                   выйти
+Try                       try                     попробуй
+Except                    except                  ошибка
+End try                   endtry                  конецпробы
 Function                  func                    функция
 End function              funcend                 конецфункции
 Return                    return                  вернуть
@@ -437,7 +464,7 @@ End class                 classend                конецкласса
 End structure             structend               конецструктуры
 
 
-18. COMPLETE EXAMPLE
+19. COMPLETE EXAMPLE
 --------------------
 
   // FizzBuzz
@@ -460,7 +487,7 @@ End structure             structend               конецструктуры
   whileend
 
 
-19. PROJECT FILES
+20. PROJECT FILES
 -----------------
 
   README.md                  Project overview
@@ -472,7 +499,7 @@ End structure             structend               конецструктуры
   indev/                     Experimental C++ implementation
 
 
-20. KNOWN LIMITATIONS
+21. KNOWN LIMITATIONS
 ---------------------
 
 - The language and interpreter are experimental.

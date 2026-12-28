@@ -246,6 +246,22 @@ Russian forms:
 выйти
 ```
 
+### Exception handling
+
+Use `try` with one or more `except` clauses, then close the block with
+`endtry`. An exception type is optional; `except` without a type catches
+any exception. An exception target can be bound with `as`.
+
+```cintra
+try
+    out 10 / 0
+except ZeroDivisionError as error
+    out "Cannot divide by zero"
+endtry
+```
+
+Russian keywords are `попробуй`, `ошибка`, and `конецпробы`.
+
 ## Functions
 
 ```cintra
@@ -411,6 +427,9 @@ Python blocks pass their contents directly to the generated Python source.
 | End for | `forend` | `конецдля` |
 | Continue | `continue` | `продолжить` |
 | Break | `break` | `выйти` |
+| Try | `try` | `попробуй` |
+| Except | `except` | `ошибка` |
+| End try | `endtry` | `конецпробы` |
 | Function | `func` | `функция` |
 | End function | `funcend` | `конецфункции` |
 | Return | `return` | `вернуть` |

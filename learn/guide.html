@@ -155,6 +155,19 @@ break
 продолжить
 выйти</code></pre>
 
+  <h3>Exception handling</h3>
+  <pre><code>try
+    out 10 / 0
+except ZeroDivisionError as error
+    out "Cannot divide by zero"
+endtry</code></pre>
+  <pre><code>попробуй
+    вывести 10 / 0
+ошибка ZeroDivisionError as error
+    вывести "На ноль делить нельзя"
+конецпробы</code></pre>
+  <p>The exception type is optional; a bare <code>except</code> catches any exception. Use <code>as name</code> to bind the exception in the handler. Close every block with <code>endtry</code> or <code>конецпробы</code>.</p>
+
   <h2 id="functions">6. Functions and lambdas</h2>
   <pre><code>func greet(name)
     out "Hello, " + name
@@ -251,6 +264,7 @@ print("сырой Python")
     <tr><td>While / end</td><td><code>while</code>, <code>whileend</code></td><td><code>пока</code>, <code>покаконец</code></td></tr>
     <tr><td>For / end</td><td><code>for</code>, <code>forend</code></td><td><code>для</code>, <code>конецдля</code></td></tr>
     <tr><td>Continue / break</td><td><code>continue</code>, <code>break</code></td><td><code>продолжить</code>, <code>выйти</code></td></tr>
+    <tr><td>Try / except / end</td><td><code>try</code>, <code>except</code>, <code>endtry</code></td><td><code>попробуй</code>, <code>ошибка</code>, <code>конецпробы</code></td></tr>
     <tr><td>Function / end</td><td><code>func</code>, <code>funcend</code></td><td><code>функция</code>, <code>конецфункции</code></td></tr>
     <tr><td>Return</td><td><code>return</code></td><td><code>вернуть</code></td></tr>
     <tr><td>Lambda</td><td><code>lambda</code></td><td><code>лямбда</code></td></tr>
