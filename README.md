@@ -27,7 +27,16 @@
 
 ## Quick start
 
-Requirements: Python 3.
+Install the published package with Python 3.10 or newer:
+
+```bash
+python -m pip install cintra
+cintra my_program.cintra
+```
+
+From a repository checkout, run an included example with `cintra learn/example1.cintra`.
+
+To run directly from a checkout without installing it:
 
 ```bash
 git clone https://github.com/MerzlikinDev/Cintra-Programming-language-.git
@@ -42,6 +51,10 @@ Enter file name: learn/example1.cintra
 ```
 
 When launched as shown from the repository root, the interpreter reads `interpreter/cintra.conf`. The generated `.py` file is not saved by default; enable `emit_python = true` in the configuration to save it next to the input file.
+
+## Publishing
+
+PyPI publishing runs automatically when a version tag is pushed. Before the first release, configure a PyPI Trusted Publisher for this GitHub repository with workflow filename `publish-pypi.yml` and environment `pypi`. Then update the version in `pyproject.toml` and push the matching tag, for example `v0.1.2`. GitHub Actions builds and validates the distributions before publishing them using OIDC; no PyPI token is stored in GitHub secrets.
 
 ## Interpreter configuration
 
@@ -480,8 +493,9 @@ More programs:
 ## Project structure
 
 ```text
-interpreter/cintra.py  — interpreter and source-to-Python translator
-interpreter/stdlib     — experimental Cintra standard library
+interpreter/cintra.py      — interpreter and source-to-Python translator
+interpreter/cintra_cli.py  — installed command-line launcher
+interpreter/stdlib         — experimental Cintra standard library
 learn/                 — documentation and example programs
 indev/                 — experimental C++ implementation
 O'S RULES/             — project rule documents
