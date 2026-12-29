@@ -29,15 +29,6 @@
 
 Requirements: Python 3.
 
-From PyPI:
-
-```bash
-pip install cintra
-cintra learn/example1.cintra
-```
-
-For a development checkout:
-
 ```bash
 git clone https://github.com/MerzlikinDev/Cintra-Programming-language-.git
 cd Cintra-Programming-language-
@@ -505,26 +496,6 @@ O'S RULES/             — project rule documents
 - Indentation is used for readability and is not a parser delimiter.
 - The C++ implementation in `indev/` is not an implementation of the complete Python interpreter.
 - The standard library is experimental.
-
-## Publishing
-
-Releases are published through GitHub Actions with PyPI Trusted Publishing.
-Configure a pending publisher for the `cintra` project on PyPI with:
-
-| Setting | Value |
-|---|---|
-| Owner | `MerzlikinDev` |
-| Repository | `Cintra-Programming-language-` |
-| Workflow | `publish-pypi.yml` |
-| Environment | `pypi` |
-
-Update `pyproject.toml` with the release version, commit the change, and push a
-matching tag:
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
 
 ## Contributing
 
