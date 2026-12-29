@@ -29,16 +29,11 @@
 
 Requirements: Python 3.
 
-Install Cintra and run a program in one command:
+From PyPI:
 
 ```bash
-python -m pip install --upgrade cintra && python -m cintra learn/example1.cintra
-```
-
-In Windows PowerShell:
-
-```powershell
-python -m pip install --upgrade cintra; if ($?) { python -m cintra .\learn\example1.cintra }
+pip install cintra
+cintra learn/example1.cintra
 ```
 
 For a development checkout:

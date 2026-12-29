@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cintra"
-version = "0.1.1"
+version = "0.1.0"
 description = "A small, line-oriented educational programming language"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,8 +30,4 @@ cintra = "cintra:main"
 
 [tool.setuptools]
 package-dir = {"" = "interpreter"}
-packages = ["cintra"]
-include-package-data = true
-
-[tool.setuptools.package-data]
-cintra = ["cintra.conf", "stdlib"]
+py-modules = ["cintra"]
