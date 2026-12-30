@@ -36,6 +36,28 @@ cintra my_program.cintra
 
 From a repository checkout, run an included example with `cintra learn/example1.cintra`.
 
+Start the interactive REPL with:
+
+```bash
+cintra repl
+```
+
+The REPL executes one Cintra statement per line and keeps variables between
+commands. Single-line lambda definitions work, and can be called with
+`out double(4)`; multi-line blocks are not supported. Enter `exit` or `quit`
+to leave, or press Ctrl-D (Ctrl-Z on Windows). An error in a command is
+reported without closing the REPL.
+
+```text
+>>> var x = 10
+>>> out x
+10
+>>> lambda double n : n * 2
+>>> out double(4)
+8
+>>> exit
+```
+
 To run directly from a checkout without installing it:
 
 ```bash
@@ -44,7 +66,7 @@ cd Cintra-Programming-language-
 python interpreter/cintra.py
 ```
 
-Enter the path to a `.cintra` file when prompted:
+Enter `repl` for interactive mode, or enter the path to a `.cintra` file:
 
 ```text
 Enter file name: learn/example1.cintra

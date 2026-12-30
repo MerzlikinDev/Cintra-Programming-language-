@@ -440,6 +440,7 @@ def translate_block(lines: list, in_class: bool = False) -> str:
 
 def run_code(file_name: str = "to_compile", to_file=True) -> int:
     global stack
+
     stack["_cintra_input"] = _cintra_input
     stack["_cintra_address"] = _cintra_address
     stack["_cintra_deref"] = _cintra_deref
@@ -502,7 +503,34 @@ def run_code(file_name: str = "to_compile", to_file=True) -> int:
     warning_policy = general["warnings"].lower()
     if warning_policy not in ("none", "normal", "strict"):
         raise ValueError("warnings must be none, normal, or strict in cintra.conf")
-
+    if file_name == "repl":
+        print("Cintra REPL. Type exit or Ctrl-D to quit.")
+        while True:
+            try:
+                line = input(">>> ")
+            except EOFError:
+                print()
+                return 0
+            except KeyboardInterrupt:
+                print("\nKeyboardInterrupt")
+                continue
+            if line.strip() in ("exit", "quit"):
+                return 0
+            if not line.strip():
+                continue
+            try:
+                with _warnings.catch_warnings():
+                    if warning_policy == "none":
+                        _warnings.simplefilter("ignore")
+                    elif warning_policy == "strict":
+                        _warnings.simplefilter("error")
+                    else:
+                        _warnings.simplefilter("default")
+                    exec(translate_block([line]), stack)
+            except Exception as e:
+                print(f"ERROR: {e}")
+                if debug["print_stack"]:
+                    print(stack)
     with open(file_name, encoding=general["encoding"]) as f:
         lines = f.readlines()
     code = translate_block(lines)
