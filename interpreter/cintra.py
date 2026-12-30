@@ -1,7 +1,9 @@
 # Cintra GPL python interpreter
 # I had known that my language interpreter - transpiler (13.10.2026)
 import importlib
+import sys
 import warnings as _warnings
+from pathlib import Path
 stack = {}
 skip = 0 
 taken = 0
@@ -400,7 +402,18 @@ def translate_block(lines: list, in_class: bool = False) -> str:
 
         elif kw in ("lib", "библиотека"):
             path = tokens[1]
-            with open(path) as f:
+            if path == "stdlib":
+                candidates = (
+                    Path(__file__).resolve().with_name("stdlib"),
+                    Path.cwd() / "interpreter" / "stdlib",
+                    Path.cwd() / "stdlib",
+                    Path(sys.prefix) / "share" / "cintra" / "stdlib",
+                )
+                path = next(
+                    (candidate for candidate in candidates if candidate.is_file()),
+                    "stdlib",
+                )
+            with open(path, encoding="utf-8") as f:
                 included = translate_block(f.readlines())
             for il in included.splitlines():
                 result.append("    " * indent + il)
