@@ -206,6 +206,19 @@ def translate_block(lines: list, in_class: bool = False) -> str:
             result.append("    " * indent + f"if {cond}:")
             indent += 1
 
+        elif (
+            kw in ("elif", "вдругомслучае")
+            or tokens[:3] == ["в", "другом", "случае"]
+        ):
+            if kw in ("elif", "вдругомслучае"):
+                condition_tokens = tokens[1:]
+            else:
+                condition_tokens = tokens[3:]
+            cond = _transform_expression(condition_tokens).rstrip(":")
+            indent -= 1
+            result.append("    " * indent + f"elif {cond}:")
+            indent += 1
+
         elif kw.rstrip(":") in ("else", "иначе"):
             indent -= 1
             result.append("    " * indent + "else:")
@@ -452,7 +465,19 @@ def run_code(file_name: str = "to_compile", to_file=True) -> int:
         "debug": {"print_python": "false", "print_stack": "false"},
     }
     category_of_rule = None
-    with open("interpreter/cintra.conf", encoding="utf-8") as rules:
+    config_candidates = (
+        Path(__file__).with_name("cintra.conf"),
+        Path.cwd() / "interpreter" / "cintra.conf",
+        Path.cwd() / "cintra.conf",
+        Path(sys.prefix) / "share" / "cintra" / "cintra.conf",
+    )
+    config_path = next(
+        (candidate for candidate in config_candidates if candidate.is_file()), None
+    )
+    if config_path is None:
+        searched = ", ".join(str(candidate) for candidate in config_candidates)
+        raise FileNotFoundError(f"Could not find cintra.conf; searched: {searched}")
+    with config_path.open(encoding="utf-8") as rules:
         for line_number, raw_line in enumerate(rules, start=1):
             line = raw_line.strip()
             if not line or line.startswith(("#", "//")):

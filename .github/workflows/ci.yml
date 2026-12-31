@@ -24,13 +24,45 @@ jobs:
       - name: Smoke test installed command
         run: |
           python - <<'PY'
+          import sys
           import subprocess
           import tempfile
           from pathlib import Path
 
+          interpreter = Path.cwd() / "interpreter" / "cintra.py"
           with tempfile.TemporaryDirectory() as directory:
               source = Path(directory) / "smoke.cintra"
-              source.write_text('out "Cintra works"\n', encoding="utf-8")
+              source.write_text(
+                  'out "Cintra works"\n'
+                  'var x = 7\n'
+                  'if x < 5\n'
+                  '    out "small"\n'
+                  'elif x < 10\n'
+                  '    out "medium"\n'
+                  'else\n'
+                  '    out "large"\n'
+                  'endif\n'
+                  'если x < 5\n'
+                  '    вывести "маленькое"\n'
+                  'в другом случае x < 10\n'
+                  '    вывести "среднее"\n'
+                  'иначе\n'
+                  '    вывести "большое"\n'
+                  'конецесли\n',
+                  encoding="utf-8",
+              )
+              direct = subprocess.run(
+                  [sys.executable, str(interpreter)],
+                  cwd=directory,
+                  input=f"{source}\n",
+                  capture_output=True,
+                  text=True,
+                  check=True,
+              )
+              assert "Cintra works" in direct.stdout
+              assert "medium" in direct.stdout
+              assert "среднее" in direct.stdout
+
               result = subprocess.run(
                   ["cintra", str(source)],
                   cwd=directory,
@@ -39,6 +71,8 @@ jobs:
                   check=True,
               )
               assert "Cintra works" in result.stdout
+              assert "medium" in result.stdout
+              assert "среднее" in result.stdout
 
               prompted = subprocess.run(
                   ["cintra"],
@@ -50,4 +84,6 @@ jobs:
               )
               assert "Enter file name:" in prompted.stdout
               assert "Cintra works" in prompted.stdout
+              assert "medium" in prompted.stdout
+              assert "среднее" in prompted.stdout
           PY

@@ -158,6 +158,8 @@ English:
 
   if x > 10
       out "big"
+  elif x > 5
+      out "medium"
   else
       out "small"
   endif
@@ -166,11 +168,14 @@ Russian:
 
   если x > 10
       вывести "большое"
+  в другом случае x > 5
+      вывести "среднее"
   иначе
       вывести "маленькое"
   конецесли
 
-The colon after an if or while condition is optional.
+Use `elif` or `в другом случае` for additional conditions. The colon after an
+if or while condition is optional.
 
 
 8. WHILE LOOPS
@@ -433,6 +438,7 @@ Print                     out                     вывести
 Input                     in                      ввести
 Print type                out_type                вывести_тип
 If                        if                      если
+Else if                   elif                    в другом случае
 Else                      else                    иначе
 End if                    endif                   конецесли
 While                     while                   пока

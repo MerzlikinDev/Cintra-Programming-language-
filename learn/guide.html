@@ -119,11 +119,15 @@ out age + 1</code></pre>
   <h3>Conditionals</h3>
   <pre><code>if x &gt; 10
     out "big"
+elif x &gt; 5
+    out "medium"
 else
     out "small"
 endif</code></pre>
   <pre><code>если x &gt; 10
     вывести "большое"
+в другом случае x &gt; 5
+    вывести "среднее"
 иначе
     вывести "маленькое"
 конецесли</code></pre>
@@ -260,7 +264,7 @@ print("сырой Python")
     <tr><td>Print</td><td><code>out</code></td><td><code>вывести</code></td></tr>
     <tr><td>Input</td><td><code>in</code></td><td><code>ввести</code></td></tr>
     <tr><td>Print type</td><td><code>out_type</code></td><td><code>вывести_тип</code></td></tr>
-    <tr><td>If / else / endif</td><td><code>if</code>, <code>else</code>, <code>endif</code></td><td><code>если</code>, <code>иначе</code>, <code>конецесли</code></td></tr>
+    <tr><td>If / else if / else / endif</td><td><code>if</code>, <code>elif</code>, <code>else</code>, <code>endif</code></td><td><code>если</code>, <code>в другом случае</code>, <code>иначе</code>, <code>конецесли</code></td></tr>
     <tr><td>While / end</td><td><code>while</code>, <code>whileend</code></td><td><code>пока</code>, <code>покаконец</code></td></tr>
     <tr><td>For / end</td><td><code>for</code>, <code>forend</code></td><td><code>для</code>, <code>конецдля</code></td></tr>
     <tr><td>Continue / break</td><td><code>continue</code>, <code>break</code></td><td><code>продолжить</code>, <code>выйти</code></td></tr>

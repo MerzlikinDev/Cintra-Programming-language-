@@ -72,7 +72,7 @@ Enter `repl` for interactive mode, or enter the path to a `.cintra` file:
 Enter file name: learn/example1.cintra
 ```
 
-When launched as shown from the repository root, the interpreter reads `interpreter/cintra.conf`. The generated `.py` file is not saved by default; enable `emit_python = true` in the configuration to save it next to the input file.
+The interpreter reads `cintra.conf` from its own `interpreter` directory, so it can also be launched while the terminal is in another directory. The generated `.py` file is not saved by default; enable `emit_python = true` in the configuration to save it next to the input file.
 
 ## Publishing
 
@@ -105,7 +105,7 @@ The available settings are:
 | `debug` | `print_python` | `true` / `false` (default `false`) | Print the translated Python before execution. |
 | `debug` | `print_stack` | `true` / `false` (default `false`) | Print the execution namespace after success or failure. |
 
-The repository's current `cintra.conf` enables `print_python`, so it prints the translated code during execution.
+The checked-in `cintra.conf` contains only comments, so the interpreter uses the defaults above.
 
 ## Hello, world
 
@@ -215,16 +215,22 @@ out_type 42
 ```cintra
 if x > 10
     out "big"
+elif x > 5
+    out "medium"
 else
     out "small"
 endif
 ```
+
+Use `elif` (or Russian `в другом случае`) for additional conditions.
 
 Russian form:
 
 ```cintra
 если x > 10
     вывести "большое"
+в другом случае x > 5
+    вывести "среднее"
 иначе
     вывести "маленькое"
 конецесли
@@ -454,6 +460,7 @@ Python blocks pass their contents directly to the generated Python source.
 | Input | `in` | `ввести` |
 | Print type | `out_type` | `вывести_тип` |
 | If | `if` | `если` |
+| Else if | `elif` | `в другом случае` |
 | Else | `else` | `иначе` |
 | End if | `endif` | `конецесли` |
 | While | `while` | `пока` |
