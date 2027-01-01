@@ -295,19 +295,51 @@ Russian forms:
 
 ### Exception handling
 
-Use `try` with one or more `except` clauses, then close the block with
-`endtry`. An exception type is optional; `except` without a type catches
-any exception. An exception target can be bound with `as`.
+Use `try` with optional `except` clauses and an optional `finally` clause,
+then close the block with `endtry`. An exception type is optional; `except`
+without a type catches any exception. An exception target can be bound with
+`as`.
 
 ```cintra
 try
     out 10 / 0
 except ZeroDivisionError as error
     out "Cannot divide by zero"
+finally
+    out "This always runs"
 endtry
 ```
 
-Russian keywords are `попробуй`, `ошибка`, and `конецпробы`.
+Russian keywords are `попробуй`, `ошибка`, `наконец`, and `конецпробы`.
+
+## Standard library
+
+Load the experimental standard library with:
+
+```cintra
+lib stdlib
+```
+
+It provides Fibonnaci and list helpers, random and time helpers, and utility
+functions for numbers, strings, and collections:
+
+```text
+Numbers: abs, floor, ceil, round, clamp, is_even, is_odd, average
+Strings: string_length, trim, upper, lower, contains, starts_with,
+         ends_with, replace, join_strings, split_string
+Lists: first, last, reversed, sorted_values
+Random/time: randint, god_choice, rand_float, rand_range, shuffle,
+             unix_time, time_ms, sleep
+```
+
+Example:
+
+```cintra
+lib stdlib
+out clamp(150, 0, 100)
+out upper("cintra")
+out average([10, 20, 30])
+```
 
 ## Functions
 
@@ -477,6 +509,7 @@ Python blocks pass their contents directly to the generated Python source.
 | Break | `break` | `выйти` |
 | Try | `try` | `попробуй` |
 | Except | `except` | `ошибка` |
+| Finally | `finally` | `наконец` |
 | End try | `endtry` | `конецпробы` |
 | Function | `func` | `функция` |
 | End function | `funcend` | `конецфункции` |
@@ -524,6 +557,7 @@ More programs:
 - [learn/example2.cintra](learn/example2.cintra)
 - [learn/example3.cintra](learn/example3.cintra)
 - [interpreter/stdlib](interpreter/stdlib)
+- [Standard library](#standard-library)
 
 ## Project structure
 

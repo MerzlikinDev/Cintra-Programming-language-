@@ -1,6 +1,8 @@
 include random
 include time
 include re
+include math
+include builtins
 
 func getfibelement(element):
   if (element == 1 || element == 0):
@@ -26,16 +28,157 @@ func unix_time():
     return time.time()
 funcend
 
+func time_ms():
+    return int(time.time() * 1000)
+funcend
+
+func sleep(seconds):
+    return time.sleep(seconds)
+funcend
+
+func abs(value):
+    return math.fabs(value)
+funcend
+
+func floor(value):
+    return math.floor(value)
+funcend
+
+func ceil(value):
+    return math.ceil(value)
+funcend
+
+func round(value, digits=0):
+    return builtins.round(value, digits)
+funcend
+
+func clamp(value, minimum, maximum):
+    if value < minimum:
+        return minimum
+    endif
+    if value > maximum:
+        return maximum
+    endif
+    return value
+funcend
+
+func is_even(value):
+    return value % 2 == 0
+funcend
+
+func is_odd(value):
+    return value % 2 != 0
+funcend
+
+func average(values):
+    if len(values) == 0:
+        return 0
+    endif
+    total = 0
+    for value in values
+        total += value
+    forend
+    return total / len(values)
+funcend
+
+func minimum(values):
+    return min(values)
+funcend
+
+func maximum(values):
+    return max(values)
+funcend
+
+func string_length(value):
+    return len(value)
+funcend
+
+func trim(value):
+    return value.strip()
+funcend
+
+func upper(value):
+    return value.upper()
+funcend
+
+func lower(value):
+    return value.lower()
+funcend
+
+func contains(value, substring):
+    return substring in value
+funcend
+
+func starts_with(value, prefix):
+    return value.startswith(prefix)
+funcend
+
+func ends_with(value, suffix):
+    return value.endswith(suffix)
+funcend
+
+func replace(value, old, new):
+    return value.replace(old, new)
+funcend
+
+func join_strings(separator, values):
+    return separator.join(values)
+funcend
+
+func split_string(value, separator=""):
+    if separator == "":
+        return value.split()
+    endif
+    return value.split(separator)
+funcend
+
+func first(values):
+    if len(values) == 0:
+        return ""
+    endif
+    return values[0]
+funcend
+
+func last(values):
+    if len(values) == 0:
+        return ""
+    endif
+    return values[len(values) - 1]
+funcend
+
+func reversed(values):
+    return values[::-1]
+funcend
+
+func sorted_values(values):
+    return sorted(values)
+funcend
+
+func rand_float():
+    return random.random()
+funcend
+
+func rand_range(minimum, maximum):
+    return random.uniform(minimum, maximum)
+funcend
+
+func shuffle(values):
+    random.shuffle(values)
+    return values
+funcend
+
 func doc(object=""):
     if object == "":
         print("Cintra language was created in Sep. 2026 and supports:\n1.variables\n2.I/O\n3.if/else\n4.whiles\n5.functions and lambdas\n6.structs and classes")
+    endif
     if object == "stdlib":
         print("standart libraly in Cintra was first created 13rd Oct. 2026")
+    endif
     if object == "goals":
         print("goals is to make team around the project; and maybe references?")
     endif
     return ""
-blockend
+funcend
 func sum(a, b):
     return (a + b) * (b - a + 1) / 2
 funcend

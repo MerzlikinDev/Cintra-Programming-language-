@@ -55,40 +55,56 @@ def _cintra_compound_set(reference, operator: str, value):
 
 def better_than_split(line: str) -> list[str]:
     char = 0
-    res = []
+    result = []
+    operators = ("==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "//",
+                 "%=", "**=", "&&", "||")
     while char < len(line):
         if line[char].isspace():
             char += 1
             continue
+        if char + 1 < len(line) and line[char:char + 2] == "//":
+            break
         if line[char] in ('"', "'"):
             quote = line[char]
             token = quote
             char += 1
-            while char < len(line) and line[char] != quote:
+            while char < len(line):
                 token += line[char]
+                if line[char] == "\\" and char + 1 < len(line):
+                    char += 1
+                    token += line[char]
+                elif line[char] == quote:
+                    char += 1
+                    break
                 char += 1
-            if char < len(line):
-                token += quote
-                char += 1
-            res.append(token)
+            result.append(token)
             continue
-        predicate1 = line[char].isalpha()
-        predicate2 = line[char].isdigit()
-        token = line[char]
-        if char < len(line) - 1 and line[char] == "/" and line[char + 1] == "/":
-            break
-        while char + 1 < len(line) and ((line[char + 1].isalpha() == predicate1 and line[char+1].isdigit() == predicate2 or line[char+1] in ("_", ".")) or line[char] in( "_", "\\")):
-            if line[char+1].isspace():
-                break
-            token += line[char + 1]
+        if char + 1 < len(line) and line[char:char + 2] in operators:
+            result.append(line[char:char + 2])
+            char += 2
+            continue
+        if line[char].isalpha() or line[char] == "_":
+            start = char
             char += 1
-            if line[char] not in (".", "_"):
-                predicate1 = line[char].isalpha()
-                predicate2 = line[char].isdigit()
-        res.append(token)
+            while char < len(line) and (line[char].isalnum() or line[char] == "_"):
+                char += 1
+            result.append(line[start:char])
+            continue
+        if line[char].isdigit():
+            start = char
+            char += 1
+            if char < len(line) and line[char] == ".":
+                char += 1
+                while char < len(line) and line[char].isdigit():
+                    char += 1
+            else:
+                while char < len(line) and line[char].isdigit():
+                    char += 1
+            result.append(line[start:char])
+            continue
+        result.append(line[char])
         char += 1
-
-    return res
+    return result
 
 
 def _transform_expression(tokens: list[str]) -> str:
@@ -244,6 +260,10 @@ def translate_block(lines: list, in_class: bool = False) -> str:
             else:
                 result.append("    " * indent + "except:")
             indent+=1
+        elif kw.rstrip(":") in ("finally", "наконец"):
+            indent -= 1
+            result.append("    " * indent + "finally:")
+            indent += 1
         elif kw in ("endtry", "конецпробы"):
             indent -= 1
         elif kw in ("func", "функция"):

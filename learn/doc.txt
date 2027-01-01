@@ -250,10 +250,13 @@ Russian:
       вывести 10 / 0
   ошибка ZeroDivisionError as error
       вывести "На ноль делить нельзя"
+  наконец
+      вывести "Этот блок выполнится всегда"
   конецпробы
 
 An exception type is optional. A bare `except` catches any exception.
 The optional `as name` binds the exception while its handler runs.
+The optional `finally` / `наконец` clause runs after the try and except clauses.
 Every try block must end with `endtry`.
 
 
@@ -449,6 +452,7 @@ Continue                  continue                продолжить
 Break                     break                   выйти
 Try                       try                     попробуй
 Except                    except                  ошибка
+Finally                   finally                 наконец
 End try                   endtry                  конецпробы
 Function                  func                    функция
 End function              funcend                 конецфункции
