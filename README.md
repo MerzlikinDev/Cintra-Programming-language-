@@ -1,5 +1,11 @@
 # Cintra GPL
 
+<p align="center">
+  <img src="assets/cintra-logo.jpg" alt="Cintra logo" width="240">
+  <br>
+  <em>Логотип создан Platon Afanasiev</em>
+</p>
+
 ![Python](https://img.shields.io/badge/Python-3-blue)
 ![License](https://img.shields.io/badge/License-GPLv3-green)
 ![Release](https://img.shields.io/github/v/release/MerzlikinDev/Cintra-Programming-language-)
