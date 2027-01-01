@@ -3,7 +3,7 @@
 <p align="center">
   <img src="assets/cintra-logo.jpg" alt="Cintra logo" width="240">
   <br>
-  <em>Логотип создан Platon Afanasiev</em>
+  <em>Logo created by Platon Afanasiev</em>
 </p>
 
 ![Python](https://img.shields.io/badge/Python-3-blue)
