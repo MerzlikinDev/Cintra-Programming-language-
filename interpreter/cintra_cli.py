@@ -1,7 +1,6 @@
-import builtins
-import runpy
 import sys
-from pathlib import Path
+
+from cintra import run_code
 
 
 def main(argv=None) -> int:
@@ -10,20 +9,9 @@ def main(argv=None) -> int:
         print("Usage: cintra [source.cintra]", file=sys.stderr)
         return 2
 
-    source_file = arguments[0] if arguments else None
-    interpreter_path = Path(__file__).with_name("cintra.py")
-    original_input = builtins.input
+    source_file = arguments[0] if arguments else input("Enter file name: ")
+    return run_code(source_file)
 
-    if source_file is not None:
-        def input_source(prompt=""):
-            builtins.input = original_input
-            print(prompt, end="", flush=True)
-            return source_file
 
-        builtins.input = input_source
-
-    try:
-        runpy.run_path(str(interpreter_path), run_name="__main__")
-    finally:
-        builtins.input = original_input
-    return 0
+if __name__ == "__main__":
+    raise SystemExit(main())

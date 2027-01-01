@@ -69,13 +69,14 @@ To run directly from a checkout without installing it:
 ```bash
 git clone https://github.com/MerzlikinDev/Cintra-Programming-language-.git
 cd Cintra-Programming-language-
-python interpreter/cintra.py
+python interpreter/cintra_cli.py learn/example1.cintra
 ```
 
-Enter `repl` for interactive mode, or enter the path to a `.cintra` file:
+Start the REPL or run a `.cintra` file by passing its path:
 
 ```text
-Enter file name: learn/example1.cintra
+python interpreter/cintra_cli.py repl
+python interpreter/cintra_cli.py learn/example1.cintra
 ```
 
 The interpreter reads `cintra.conf` from its own `interpreter` directory, so it can also be launched while the terminal is in another directory. The generated `.py` file is not saved by default; enable `emit_python = true` in the configuration to save it next to the input file.
@@ -120,8 +121,7 @@ out "Hello, world!"
 ```
 
 ```text
-$ python interpreter/cintra.py
-Enter file name: hello.cintra
+$ python interpreter/cintra_cli.py hello.cintra
 print("Hello, world!")
 Hello, world!
 Program have been done with exit code 0.

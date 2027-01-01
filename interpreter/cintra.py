@@ -583,6 +583,3 @@ def run_code(file_name: str = "to_compile", to_file=True) -> int:
     print("Program have been done with exit code 0.")
     return 0
 
-file_name = input("Enter file name: ")
-run_code(file_name)
-
